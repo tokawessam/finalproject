@@ -11,7 +11,7 @@ package Model;
 
 import java.time.LocalDateTime;
 
-public class MedicalRecord {
+public class MedicalRecord implements java.io.Serializable{
 
     private String recordId;
     private Patient patient;

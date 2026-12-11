@@ -1,0 +1,137 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Service;
+
+/**
+ *
+ * @author lenovo
+ */
+
+import Model.Appointment;
+import Model.AppointmentStatus;
+import Model.Patient;
+import Model.Doctor;
+import Repository.FileRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class AppointmentService {
+
+    private FileRepository<Appointment> repository;
+
+    public AppointmentService() {
+        repository = new FileRepository<>("appointments.dat");
+    }
+
+    public boolean bookAppointment(Appointment appointment) {
+
+        if (appointment == null) {
+            return false;
+        }
+
+        Patient patient = appointment.getPatient();
+        Doctor doctor = appointment.getDoctor();
+
+        if (patient == null || doctor == null) {
+            return false;
+        }
+
+        if (!patient.isActive() || !doctor.isActive()) {
+            return false;
+        }
+
+        if (appointment.getDateTime() == null
+                || !appointment.getDateTime().isAfter(LocalDateTime.now())) {
+            return false;
+        }
+
+        if (findAppointmentById(appointment.getAppointmentId()) != null) {
+            return false;
+        }
+
+        for (Appointment existing : repository.findAll()) {
+
+            boolean sameDoctor = existing.getDoctor().getId()
+                    .equals(doctor.getId());
+
+            boolean sameTime = existing.getDateTime()
+                    .equals(appointment.getDateTime());
+
+            boolean activeAppointment =
+                    existing.getStatus() == AppointmentStatus.BOOKED
+                    || existing.getStatus() == AppointmentStatus.CHECKED_IN
+                    || existing.getStatus() == AppointmentStatus.IN_PROGRESS;
+
+            if (sameDoctor && sameTime && activeAppointment) {
+                return false;
+            }
+
+            boolean samePatient = existing.getPatient().getId()
+                    .equals(patient.getId());
+
+            if (samePatient && sameTime && activeAppointment) {
+                return false;
+            }
+        }
+
+        repository.add(appointment);
+
+        return true;
+    }
+
+    public Appointment findAppointmentById(String id) {
+
+        for (Appointment appointment : repository.findAll()) {
+
+            if (appointment.getAppointmentId().equals(id)) {
+                return appointment;
+            }
+        }
+
+        return null;
+    }
+
+    public List<Appointment> getAllAppointments() {
+        return repository.findAll();
+    }
+
+    public boolean cancelAppointment(String id) {
+
+        Appointment appointment = findAppointmentById(id);
+
+        if (appointment == null) {
+            return false;
+        }
+
+        appointment.cancel();
+
+        if (appointment.getStatus() != AppointmentStatus.CANCELLED) {
+            return false;
+        }
+
+        return updateAppointment(appointment);
+    }
+
+    public boolean updateAppointment(Appointment updatedAppointment) {
+
+        List<Appointment> appointments = repository.findAll();
+
+        for (int i = 0; i < appointments.size(); i++) {
+
+            if (appointments.get(i).getAppointmentId()
+                    .equals(updatedAppointment.getAppointmentId())) {
+
+                appointments.set(i, updatedAppointment);
+
+                repository.saveAll(appointments);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

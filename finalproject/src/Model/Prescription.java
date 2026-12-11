@@ -22,6 +22,7 @@ public class Prescription implements java.io.Serializable{
     private String duration;
     private String instructions;
     private LocalDate prescriptionDate;
+    private boolean dispensed = false;
 
     public Prescription(String prescriptionId, Patient patient,
                         Doctor doctor, Medication medication,
@@ -74,4 +75,11 @@ public class Prescription implements java.io.Serializable{
     public LocalDate getPrescriptionDate() {
         return prescriptionDate;
     }
+    public boolean isDispensed() {
+    return dispensed;
+}
+
+public void markAsDispensed() {
+    dispensed = true;
+}
 }

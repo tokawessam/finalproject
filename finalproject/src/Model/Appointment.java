@@ -12,7 +12,7 @@ package Model;
 
 import java.time.LocalDateTime;
 
-public class Appointment {
+public class Appointment implements java.io.Serializable {
 
     private String appointmentId;
     private Patient patient;

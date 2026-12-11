@@ -9,7 +9,6 @@ package Model;
  * @author lenovo
  */
 
-
 import java.time.LocalDate;
 
 public class Invoice {

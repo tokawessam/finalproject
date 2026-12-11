@@ -11,7 +11,7 @@ package Model;
 
 import java.time.LocalDateTime;
 
-public class QueueEntry {
+public class QueueEntry implements java.io.Serializable{
 
     private String token;
     private Patient patient;

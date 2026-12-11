@@ -9,7 +9,6 @@ package Model;
  * @author lenovo
  */
 
-
 import java.time.LocalDateTime;
 
 public class MedicalRecord {

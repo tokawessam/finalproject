@@ -10,7 +10,7 @@ package Model;
  */
 
 
-public class Medication {
+public class Medication implements java.io.Serializable{
 
     private String medicationId;
     private String name;

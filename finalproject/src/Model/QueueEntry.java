@@ -62,4 +62,5 @@ public class QueueEntry implements java.io.Serializable{
     public void callPatient() {
         called = true;
     }
+   
 }

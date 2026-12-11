@@ -10,7 +10,7 @@ package Model;
  */
 
 
-public class Department {
+public class Department implements java.io.Serializable{
 
     private String departmentId;
     private String departmentName;

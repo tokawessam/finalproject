@@ -8,6 +8,15 @@ package Patterns;
  *
  * @author lenovo
  */
-public class AccountantFactory {
-    
+
+import Model.*;
+
+public class AccountantFactory extends UserFactory {
+
+    @Override
+    public User createUser(String id, String username,
+                           String password, String name) {
+
+        return new AccountantUser(id, username, password, name);
+    }
 }

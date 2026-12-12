@@ -18,6 +18,7 @@ public class PaymentModel implements Serializable {
     private double amount;
     private String paymentMethod;
     private LocalDateTime paymentDate;
+    private static final long serialVersionUID = 1L;
 
     public PaymentModel(String paymentId, String invoiceId,
                    double amount, String paymentMethod) {

@@ -81,39 +81,45 @@ public class PharmacyService {
         return updateMedication(medication);
     }
 
-    public boolean dispensePrescription(
-            String prescriptionId, int quantity) {
+   public boolean dispensePrescription(String prescriptionId) {
 
-        if (quantity <= 0) {
-            return false;
-        }
+    Prescription prescription =
+            prescriptionService.findPrescriptionById(prescriptionId);
 
-        Prescription prescription =
-                prescriptionService.findPrescriptionById(prescriptionId);
-
-        if (prescription == null || prescription.isDispensed()) {
-            return false;
-        }
-
-        Medication medication = findMedicationById(
-                prescription.getMedication().getMedicationId()
-        );
-
-        if (medication == null || medication.getQuantity() < quantity) {
-            return false;
-        }
-
-        medication.dispense(quantity);
-
-        if (!updateMedication(medication)) {
-            return false;
-        }
-
-        prescription.markAsDispensed();
-
-        return prescriptionService.updatePrescription(prescription);
+    if (prescription == null || prescription.isDispensed()) {
+        return false;
     }
 
+    Medication medication = findMedicationById(
+            prescription.getMedication().getMedicationId()
+    );
+
+    if (medication == null) {
+        return false;
+    }
+
+    int quantity = prescription.getPrescribedQuantity();
+
+    if (medication.getQuantity() < quantity) {
+        return false;
+    }
+
+    medication.dispense(quantity);
+
+    if (!updateMedication(medication)) {
+        return false;
+    }
+
+    prescription.markAsDispensed();
+
+    if (!prescriptionService.updatePrescription(prescription)) {
+        medication.addStock(quantity);
+        updateMedication(medication);
+        return false;
+    }
+
+    return true;
+}
     public boolean updateMedication(Medication updatedMedication) {
 
         if (updatedMedication == null) {

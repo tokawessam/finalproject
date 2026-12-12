@@ -17,6 +17,7 @@ import Repository.FileRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class AppointmentService {
 
@@ -147,4 +148,70 @@ public class AppointmentService {
 
         return false;
     }
+    
+    // State Pattern Integration
+
+public boolean checkInAppointment(String id) {
+    return transitionAppointment(
+            id,
+            AppointmentStatus.BOOKED,
+            AppointmentStatus.CHECKED_IN,
+            Appointment::checkIn
+    );
+}
+
+public boolean startConsultation(String id) {
+    return transitionAppointment(
+            id,
+            AppointmentStatus.CHECKED_IN,
+            AppointmentStatus.IN_PROGRESS,
+            Appointment::startConsultation
+    );
+}
+
+public boolean completeAppointment(String id) {
+    return transitionAppointment(
+            id,
+            AppointmentStatus.IN_PROGRESS,
+            AppointmentStatus.COMPLETED,
+            Appointment::complete
+    );
+}
+
+public boolean markAppointmentNoShow(String id) {
+    return transitionAppointment(
+            id,
+            AppointmentStatus.BOOKED,
+            AppointmentStatus.NO_SHOW,
+            Appointment::markNoShow
+    );
+}
+
+
+// Common State Transition Method
+
+private boolean transitionAppointment(
+        String id,
+        AppointmentStatus expectedStatus,
+        AppointmentStatus newStatus,
+        Consumer<Appointment> action) {
+
+    Appointment appointment = findAppointmentById(id);
+
+    if (appointment == null) {
+        return false;
+    }
+
+    if (appointment.getStatus() != expectedStatus) {
+        return false;
+    }
+
+    action.accept(appointment);
+
+    if (appointment.getStatus() != newStatus) {
+        return false;
+    }
+
+    return updateAppointment(appointment);
+}
 }

@@ -10,15 +10,19 @@ package Model;
  */
 
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Appointment implements java.io.Serializable {
+public class Appointment implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String appointmentId;
     private Patient patient;
     private Doctor doctor;
     private LocalDateTime dateTime;
-    private AppointmentStatus status;
+
+    private AppointmentState state;
 
     public Appointment(String appointmentId, Patient patient,
                        Doctor doctor, LocalDateTime dateTime) {
@@ -27,7 +31,8 @@ public class Appointment implements java.io.Serializable {
         this.patient = patient;
         this.doctor = doctor;
         this.dateTime = dateTime;
-        this.status = AppointmentStatus.BOOKED;
+
+        this.state = new BookedState();
     }
 
     public String getAppointmentId() {
@@ -47,44 +52,71 @@ public class Appointment implements java.io.Serializable {
     }
 
     public AppointmentStatus getStatus() {
-        return status;
+        return state.getStatus();
     }
 
     public void setDateTime(LocalDateTime dateTime) {
         this.dateTime = dateTime;
     }
 
-    public void setStatus(AppointmentStatus status) {
-        this.status = status;
+    public void setState(AppointmentState state) {
+        if (state != null) {
+            this.state = state;
+        }
     }
 
+    // Used for compatibility with existing code
+    public void setStatus(AppointmentStatus status) {
+
+    if (status == null) {
+        return;
+    }
+
+    switch (status) {
+
+        case BOOKED:
+            state = new BookedState();
+            break;
+
+        case CHECKED_IN:
+            state = new CheckedInState();
+            break;
+
+        case IN_PROGRESS:
+            state = new InProgressState();
+            break;
+
+        case COMPLETED:
+            state = new CompletedState();
+            break;
+
+        case CANCELLED:
+            state = new CancelledState();
+            break;
+
+        case NO_SHOW:
+            state = new NoShowState();
+            break;
+    }
+}
+
     public void checkIn() {
-        if (status == AppointmentStatus.BOOKED) {
-            status = AppointmentStatus.CHECKED_IN;
-        }
+        state.checkIn(this);
     }
 
     public void startConsultation() {
-        if (status == AppointmentStatus.CHECKED_IN) {
-            status = AppointmentStatus.IN_PROGRESS;
-        }
+        state.startConsultation(this);
     }
 
     public void complete() {
-        if (status == AppointmentStatus.IN_PROGRESS) {
-            status = AppointmentStatus.COMPLETED;
-        }
+        state.complete(this);
     }
 
     public void cancel() {
-        if (status == AppointmentStatus.BOOKED) {
-            status = AppointmentStatus.CANCELLED;
-        }
+        state.cancel(this);
     }
 
     public void markNoShow() {
-        if (status == AppointmentStatus.BOOKED) {
-            status = AppointmentStatus.NO_SHOW;
-        }
+        state.markNoShow(this);
     }
 }

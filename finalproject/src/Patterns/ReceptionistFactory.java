@@ -8,6 +8,14 @@ package Patterns;
  *
  * @author lenovo
  */
-public class ReceptionistFactory {
-    
+import Model.*;
+
+public class ReceptionistFactory extends UserFactory {
+
+    @Override
+    public User createUser(String id, String username,
+                           String password, String name) {
+
+        return new ReceptionistUser(id, username, password, name);
+    }
 }

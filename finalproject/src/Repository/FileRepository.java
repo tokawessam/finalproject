@@ -10,31 +10,66 @@ package Repository;
  */
 
 import java.io.*;
+import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class FileRepository<T extends Serializable> {
 
-    private String fileName;
+    private final String fileName;
 
     public FileRepository(String fileName) {
         this.fileName = fileName;
     }
 
-    public void saveAll(List<T> data) {
+    public synchronized void saveAll(List<T> data) {
 
-        try (ObjectOutputStream output =
-                new ObjectOutputStream(new FileOutputStream(fileName))) {
+        Path target = Paths.get(fileName);
+        Path temporary = Paths.get(fileName + ".tmp");
 
-            output.writeObject(new ArrayList<>(data));
+        try {
+
+            Path parent = target.toAbsolutePath().getParent();
+
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+
+            try (ObjectOutputStream output =
+                    new ObjectOutputStream(
+                            new FileOutputStream(temporary.toFile()))) {
+
+                output.writeObject(new ArrayList<>(data));
+                output.flush();
+            }
+
+            try {
+                Files.move(
+                        temporary,
+                        target,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+
+            } catch (AtomicMoveNotSupportedException e) {
+
+                Files.move(
+                        temporary,
+                        target,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+            }
 
         } catch (IOException e) {
-            System.out.println("Error saving data: " + e.getMessage());
+
+            throw new IllegalStateException(
+                    "Error saving file: " + fileName, e
+            );
         }
     }
 
     @SuppressWarnings("unchecked")
-    public List<T> findAll() {
+    public synchronized List<T> findAll() {
 
         File file = new File(fileName);
 
@@ -43,17 +78,23 @@ public class FileRepository<T extends Serializable> {
         }
 
         try (ObjectInputStream input =
-                new ObjectInputStream(new FileInputStream(fileName))) {
+                new ObjectInputStream(
+                        new FileInputStream(file))) {
 
-            return (List<T>) input.readObject();
+            Object data = input.readObject();
 
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Error loading data: " + e.getMessage());
-            return new ArrayList<>();
+            return (List<T>) data;
+
+        } catch (IOException | ClassNotFoundException
+                | ClassCastException e) {
+
+            throw new IllegalStateException(
+                    "Error loading file: " + fileName, e
+            );
         }
     }
 
-    public void add(T object) {
+    public synchronized void add(T object) {
 
         List<T> data = findAll();
 
@@ -62,7 +103,7 @@ public class FileRepository<T extends Serializable> {
         saveAll(data);
     }
 
-    public void delete(T object) {
+    public synchronized void delete(T object) {
 
         List<T> data = findAll();
 
@@ -71,7 +112,8 @@ public class FileRepository<T extends Serializable> {
         saveAll(data);
     }
 
-    public void clear() {
+    public synchronized void clear() {
+
         saveAll(new ArrayList<>());
     }
 }

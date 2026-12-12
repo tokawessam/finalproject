@@ -11,6 +11,8 @@ package Gui;
 
 import Model.*;
 import Service.*;
+import Patterns.*;
+
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -603,8 +605,11 @@ stateTest.checkIn();
 System.out.println("After Invalid Check-In: " + stateTest.getStatus());
 
 System.out.println("\n===== STATE PATTERN TEST COMPLETED =====");                                            
-    
+   
+
+
 // Test Cancellation
+System.out.println("\n===== CANCELLATION TESTING =====");
 Appointment cancelTest = new Appointment(
         "CANCEL_TEST",
         patient,
@@ -615,9 +620,10 @@ Appointment cancelTest = new Appointment(
 cancelTest.cancel();
 
 System.out.println("Cancellation Test: " + cancelTest.getStatus());
-
+System.out.println("\n===== TEST CANCELLATION COMPLETED =====");      
 
 // Test No Show
+System.out.println("\n===== NO SHOW TESTING =====");
 Appointment noShowTest = new Appointment(
         "NOSHOW_TEST",
         patient,
@@ -628,7 +634,23 @@ Appointment noShowTest = new Appointment(
 noShowTest.markNoShow();
 
 System.out.println("No Show Test: " + noShowTest.getStatus());
+System.out.println("\n===== NO SHOW TEST COMPLETED =====");      
 
+// Strategy Pattern
+System.out.println("\n===== STRATEGY PATTERN TESTING =====");
+DiscountCalculator calculator =
+        new DiscountCalculator(new PercentageDiscount(10));
+
+double discount = calculator.calculate(1000);
+
+System.out.println("Discount: " + discount);
+System.out.println("Final Amount: " + (1000 - discount));
+
+calculator.setStrategy(new FixedDiscount(150));
+
+System.out.println("Fixed Discount: "
+        + calculator.calculate(1000));
+System.out.println("\n===== STRATEGY PATTERN TEST COMPLETED =====");      
 
 
 System.out.println("\n===== TESTING COMPLETED =====");

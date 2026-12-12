@@ -1,0 +1,637 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package Gui;
+
+/**
+ *
+ * @author lenovo
+ */
+
+import Model.*;
+import Service.*;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public class ServiceTest {
+
+    public static void main(String[] args) {
+
+        PatientService patientService = new PatientService();
+        DoctorService doctorService = new DoctorService();
+        DepartmentService departmentService = new DepartmentService();
+        AppointmentService appointmentService = new AppointmentService();
+
+        QueueService queueService = new QueueService();
+        MedicalRecordService recordService = new MedicalRecordService();
+        PrescriptionService prescriptionService = new PrescriptionService();
+PharmacyService pharmacyService = new PharmacyService();
+
+InvoiceService invoiceService = new InvoiceService();
+PaymentService paymentService = new PaymentService();
+
+        System.out.println("===== SERVICE TESTING =====");
+
+        // Unique ID for every test run
+        String testId = String.valueOf(System.currentTimeMillis());
+
+        // =====================================
+        // 1. PATIENT TESTING
+        // =====================================
+
+        System.out.println("\n===== PATIENT TESTING =====");
+
+        Patient patient = new Patient(
+                "TEST_P_" + testId,
+                "Test Patient",
+                "01000000000",
+                "Alexandria",
+                LocalDate.of(2000, 5, 10),
+                "01000000001"
+        );
+
+        System.out.println(
+                "Add Patient: "
+                + patientService.addPatient(patient)
+        );
+
+        System.out.println(
+                "Add Duplicate Patient: "
+                + patientService.addPatient(patient)
+        );
+
+        System.out.println(
+                "Find Patient: "
+                + (patientService.findPatientById(patient.getId()) != null)
+        );
+
+        // =====================================
+        // 2. DOCTOR TESTING
+        // =====================================
+
+        System.out.println("\n===== DOCTOR TESTING =====");
+
+        Doctor doctor = new Doctor(
+                "TEST_D_" + testId,
+                "Test Doctor",
+                "01100000000",
+                "Alexandria",
+                "Cardiology",
+                300
+        );
+
+        System.out.println(
+                "Add Doctor: "
+                + doctorService.addDoctor(doctor)
+        );
+
+        System.out.println(
+                "Find Doctor: "
+                + (doctorService.findDoctorById(doctor.getId()) != null)
+        );
+
+        // =====================================
+        // 3. DEPARTMENT TESTING
+        // =====================================
+
+        System.out.println("\n===== DEPARTMENT TESTING =====");
+
+        Department department = new Department(
+                "TEST_DEP_" + testId,
+                "Cardiology",
+                "Heart Department"
+        );
+
+        System.out.println(
+                "Add Department: "
+                + departmentService.addDepartment(department)
+        );
+
+        // =====================================
+        // 4. APPOINTMENT TESTING
+        // =====================================
+
+        System.out.println("\n===== APPOINTMENT TESTING =====");
+
+        Appointment appointment = new Appointment(
+                "TEST_A_" + testId,
+                patient,
+                doctor,
+                LocalDateTime.now().plusDays(1)
+        );
+
+        System.out.println(
+                "Book Appointment: "
+                + appointmentService.bookAppointment(appointment)
+        );
+
+        System.out.println(
+                "Find Appointment: "
+                + (appointmentService.findAppointmentById(
+                        appointment.getAppointmentId()) != null)
+        );
+
+        System.out.println(
+                "Cancel Appointment: "
+                + appointmentService.cancelAppointment(
+                        appointment.getAppointmentId())
+        );
+
+        // =====================================
+        // 5. QUEUE TESTING
+        // =====================================
+
+        System.out.println("\n===== QUEUE TESTING =====");
+
+        QueueEntry normalEntry = new QueueEntry(
+                "TEST_Q_NORMAL_" + testId,
+                patient,
+                doctor,
+                Priority.NORMAL
+        );
+
+        QueueEntry urgentEntry = new QueueEntry(
+                "TEST_Q_URGENT_" + testId,
+                patient,
+                doctor,
+                Priority.URGENT
+        );
+
+        QueueEntry highEntry = new QueueEntry(
+                "TEST_Q_HIGH_" + testId,
+                patient,
+                doctor,
+                Priority.HIGH
+        );
+
+        System.out.println(
+                "Add Normal Patient: "
+                + queueService.addToQueue(normalEntry)
+        );
+
+        System.out.println(
+                "Add Urgent Patient: "
+                + queueService.addToQueue(urgentEntry)
+        );
+
+        System.out.println(
+                "Add High Priority Patient: "
+                + queueService.addToQueue(highEntry)
+        );
+
+        System.out.println(
+                "Add Duplicate Queue Token: "
+                + queueService.addToQueue(urgentEntry)
+        );
+
+        System.out.println(
+                "Total Queue Entries: "
+                + queueService.getAllEntries().size()
+        );
+
+        System.out.println(
+                "Waiting Patients: "
+                + queueService.getWaitingPatients().size()
+        );
+
+        QueueEntry nextPatient = queueService.callNextPatient();
+
+        System.out.println(
+                "Next Patient Priority: "
+                + (nextPatient != null
+                        ? nextPatient.getPriority()
+                        : "No Patient")
+        );
+
+        System.out.println(
+                "Patient Called Successfully: "
+                + (nextPatient != null && nextPatient.isCalled())
+        );
+
+        System.out.println(
+                "Waiting Patients After Calling: "
+                + queueService.getWaitingPatients().size()
+        );
+
+        System.out.println(
+                "Remove Normal Patient: "
+                + queueService.removeFromQueue(
+                        normalEntry.getToken())
+        );
+
+        // =====================================
+        // 6. MEDICAL RECORD TESTING
+        // =====================================
+
+        System.out.println("\n===== MEDICAL RECORD TESTING =====");
+
+        MedicalRecord record = new MedicalRecord(
+                "TEST_MR_" + testId,
+                patient,
+                doctor,
+                "Headache and dizziness",
+                "Blood pressure: Normal",
+                "Migraine",
+                "Follow up after one week"
+        );
+
+        System.out.println(
+                "Add Medical Record: "
+                + recordService.addRecord(record)
+        );
+
+        System.out.println(
+                "Add Duplicate Medical Record: "
+                + recordService.addRecord(record)
+        );
+
+        System.out.println(
+                "Find Medical Record: "
+                + (recordService.findRecordById(
+                        record.getRecordId()) != null)
+        );
+
+        System.out.println(
+                "Patient Medical Records: "
+                + recordService.getPatientRecords(
+                        patient.getId()).size()
+        );
+
+        System.out.println(
+                "All Medical Records: "
+                + recordService.getAllRecords().size()
+        );
+
+        record.setDiagnosis("Updated Diagnosis");
+
+        System.out.println(
+                "Update Medical Record: "
+                + recordService.updateRecord(record)
+        );
+
+        MedicalRecord updatedRecord =
+                recordService.findRecordById(record.getRecordId());
+
+        System.out.println(
+                "Updated Diagnosis: "
+                + (updatedRecord != null
+                        ? updatedRecord.getDiagnosis()
+                        : "Not Found")
+        );
+        // =====================================
+// 7. PHARMACY TESTING
+// =====================================
+
+System.out.println("\n===== PHARMACY TESTING =====");
+
+// Create Medication
+Medication medication = new Medication(
+        "TEST_MED_" + testId,
+        "Paracetamol",
+        "Pain relief medication",
+        50,
+        10,
+        3
+);
+
+System.out.println(
+        "Add Medication: "
+        + pharmacyService.addMedication(medication)
+);
+
+System.out.println(
+        "Find Medication: "
+        + (pharmacyService.findMedicationById(
+                medication.getMedicationId()) != null)
+);
+
+// Add Stock
+System.out.println(
+        "Add Stock: "
+        + pharmacyService.addStock(
+                medication.getMedicationId(), 5)
+);
+
+System.out.println(
+        "Quantity After Adding Stock: "
+        + pharmacyService.findMedicationById(
+                medication.getMedicationId()).getQuantity()
+);
+
+// Create Prescription
+Prescription prescription = new Prescription(
+        "TEST_PRE_" + testId,
+        patient,
+        doctor,
+        medication,
+        "500 mg",
+        "Twice daily",
+        "5 days",
+        "After meals"
+);
+
+prescription.setPrescribedQuantity(3);
+
+System.out.println(
+        "Add Prescription: "
+        + prescriptionService.addPrescription(prescription)
+);
+
+// Dispense Prescription
+System.out.println(
+        "Dispense Prescription: "
+        + pharmacyService.dispensePrescription(
+                prescription.getPrescriptionId())
+);
+
+// Check Updated Medication Quantity
+Medication updatedMedication =
+        pharmacyService.findMedicationById(
+                medication.getMedicationId());
+
+System.out.println(
+        "Quantity After Dispensing: "
+        + updatedMedication.getQuantity()
+);
+
+// Check Prescription Status
+Prescription updatedPrescription =
+        prescriptionService.findPrescriptionById(
+                prescription.getPrescriptionId());
+
+System.out.println(
+        "Prescription Dispensed: "
+        + updatedPrescription.isDispensed()
+);
+
+// Try Dispensing Again
+System.out.println(
+        "Dispense Same Prescription Again: "
+        + pharmacyService.dispensePrescription(
+                prescription.getPrescriptionId())
+);
+
+// Test Insufficient Stock
+Prescription insufficientPrescription = new Prescription(
+        "TEST_PRE_LOW_" + testId,
+        patient,
+        doctor,
+        medication,
+        "500 mg",
+        "Daily",
+        "10 days",
+        "After meals"
+);
+
+insufficientPrescription.setPrescribedQuantity(100);
+
+System.out.println(
+        "Add Second Prescription: "
+        + prescriptionService.addPrescription(insufficientPrescription)
+);
+
+System.out.println(
+        "Dispense With Insufficient Stock: "
+        + pharmacyService.dispensePrescription(
+                insufficientPrescription.getPrescriptionId())
+);
+
+// Test Low Stock
+Medication lowStockMedication = new Medication(
+        "TEST_MED_LOW_" + testId,
+        "Low Stock Medicine",
+        "Testing low stock",
+        20,
+        2,
+        5
+);
+
+System.out.println(
+        "Add Low Stock Medication: "
+        + pharmacyService.addMedication(lowStockMedication)
+);
+
+System.out.println(
+        "Low Stock Medicines Found: "
+        + pharmacyService.getLowStockMedications().size()
+);
+
+
+// =====================================
+// 8. INVOICE TESTING
+// =====================================
+
+System.out.println("\n===== INVOICE TESTING =====");
+
+// Create Invoice
+Invoice invoice = new Invoice(
+        "TEST_INV_" + testId,
+        patient,
+        1000,
+        100
+);
+
+System.out.println(
+        "Add Invoice: "
+        + invoiceService.addInvoice(invoice)
+);
+
+System.out.println(
+        "Add Duplicate Invoice: "
+        + invoiceService.addInvoice(invoice)
+);
+
+// Find Invoice
+System.out.println(
+        "Find Invoice: "
+        + (invoiceService.findInvoiceById(
+                invoice.getInvoiceId()) != null)
+);
+
+// Check Invoice Total
+System.out.println(
+        "Invoice Total: "
+        + invoice.getTotal()
+);
+
+// Check Remaining Balance
+System.out.println(
+        "Remaining Balance: "
+        + invoice.getRemainingBalance()
+);
+
+// Patient Invoices
+System.out.println(
+        "Patient Invoices: "
+        + invoiceService.getPatientInvoices(
+                patient.getId()).size()
+);
+
+// Unpaid Invoices
+System.out.println(
+        "Unpaid Invoices: "
+        + invoiceService.getUnpaidInvoices().size()
+);
+
+
+// =====================================
+// 9. PAYMENT TESTING
+// =====================================
+
+System.out.println("\n===== PAYMENT TESTING =====");
+
+// Partial Payment
+System.out.println(
+        "Make Partial Payment: "
+        + paymentService.makePayment(
+                "TEST_PAY_1_" + testId,
+                invoice.getInvoiceId(),
+                300,
+                "Cash")
+);
+
+// Check Partial Payment
+Invoice partiallyPaidInvoice =
+        invoiceService.findInvoiceById(invoice.getInvoiceId());
+
+System.out.println(
+        "Paid Amount After Partial Payment: "
+        + partiallyPaidInvoice.getPaidAmount()
+);
+
+System.out.println(
+        "Remaining Balance After Partial Payment: "
+        + partiallyPaidInvoice.getRemainingBalance()
+);
+
+System.out.println(
+        "Invoice Status After Partial Payment: "
+        + partiallyPaidInvoice.getStatus()
+);
+
+// Try Overpayment
+System.out.println(
+        "Reject Overpayment: "
+        + paymentService.makePayment(
+                "TEST_PAY_OVER_" + testId,
+                invoice.getInvoiceId(),
+                700,
+                "Cash")
+);
+
+// Full Payment
+System.out.println(
+        "Make Final Payment: "
+        + paymentService.makePayment(
+                "TEST_PAY_2_" + testId,
+                invoice.getInvoiceId(),
+                600,
+                "Credit Card")
+);
+
+// Check Final Invoice Status
+Invoice fullyPaidInvoice =
+        invoiceService.findInvoiceById(invoice.getInvoiceId());
+
+System.out.println(
+        "Final Paid Amount: "
+        + fullyPaidInvoice.getPaidAmount()
+);
+
+System.out.println(
+        "Final Remaining Balance: "
+        + fullyPaidInvoice.getRemainingBalance()
+);
+
+System.out.println(
+        "Final Invoice Status: "
+        + fullyPaidInvoice.getStatus()
+);
+
+// Find Payment
+System.out.println(
+        "Find Payment: "
+        + (paymentService.findPaymentById(
+                "TEST_PAY_1_" + testId) != null)
+);
+
+// Invoice Payments
+System.out.println(
+        "Payments For Invoice: "
+        + paymentService.getInvoicePayments(
+                invoice.getInvoiceId()).size()
+);
+
+// All Payments
+System.out.println(
+        "All Payments: "
+        + paymentService.getAllPayments().size()
+);
+// =================================
+// STATE PATTERN TESTING
+// =================================
+
+System.out.println("\n===== STATE PATTERN TESTING =====");
+
+Appointment stateTest = new Appointment(
+        "STATE_TEST",
+        patient,
+        doctor,
+        LocalDateTime.now().plusDays(1)
+);
+
+// Initial State
+System.out.println("Initial State: " + stateTest.getStatus());
+
+// BOOKED -> CHECKED_IN
+stateTest.checkIn();
+System.out.println("After Check-In: " + stateTest.getStatus());
+
+// CHECKED_IN -> IN_PROGRESS
+stateTest.startConsultation();
+System.out.println("After Starting Consultation: "
+        + stateTest.getStatus());
+
+// IN_PROGRESS -> COMPLETED
+stateTest.complete();
+System.out.println("After Completing: " + stateTest.getStatus());
+
+// Try Invalid Transition
+stateTest.checkIn();
+System.out.println("After Invalid Check-In: " + stateTest.getStatus());
+
+System.out.println("\n===== STATE PATTERN TEST COMPLETED =====");                                            
+    
+// Test Cancellation
+Appointment cancelTest = new Appointment(
+        "CANCEL_TEST",
+        patient,
+        doctor,
+        LocalDateTime.now().plusDays(1)
+);
+
+cancelTest.cancel();
+
+System.out.println("Cancellation Test: " + cancelTest.getStatus());
+
+
+// Test No Show
+Appointment noShowTest = new Appointment(
+        "NOSHOW_TEST",
+        patient,
+        doctor,
+        LocalDateTime.now().plusDays(1)
+);
+
+noShowTest.markNoShow();
+
+System.out.println("No Show Test: " + noShowTest.getStatus());
+
+
+
+System.out.println("\n===== TESTING COMPLETED =====");
+    }
+     
+}

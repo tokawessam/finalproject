@@ -8,9 +8,11 @@ package Service;
  *
  * @author lenovo
  */
+
 import Model.QueueEntry;
 import Model.Priority;
 import Repository.FileRepository;
+import Patterns.QueueObserver;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,10 +22,40 @@ public class QueueService {
 
     private FileRepository<QueueEntry> repository;
 
+    // Observer Pattern
+    private List<QueueObserver> observers = new ArrayList<>();
+
     public QueueService() {
         repository = new FileRepository<>("queue.dat");
     }
 
+    // Add Observer
+    public void addObserver(QueueObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    // Remove Observer
+    public void removeObserver(QueueObserver observer) {
+        observers.remove(observer);
+    }
+
+    // Notify Observers when a patient is added
+    private void notifyPatientAdded(QueueEntry entry) {
+        for (QueueObserver observer : observers) {
+            observer.onPatientAdded(entry);
+        }
+    }
+
+    // Notify Observers when a patient is called
+    private void notifyPatientCalled(QueueEntry entry) {
+        for (QueueObserver observer : observers) {
+            observer.onPatientCalled(entry);
+        }
+    }
+
+    // Add Patient to Queue
     public boolean addToQueue(QueueEntry entry) {
 
         if (entry == null || entry.getToken() == null) {
@@ -41,13 +73,19 @@ public class QueueService {
         }
 
         repository.add(entry);
+
+        // Observer notification
+        notifyPatientAdded(entry);
+
         return true;
     }
 
+    // Get All Queue Entries
     public List<QueueEntry> getAllEntries() {
         return repository.findAll();
     }
 
+    // Get Waiting Patients
     public List<QueueEntry> getWaitingPatients() {
 
         List<QueueEntry> waiting = new ArrayList<>();
@@ -69,6 +107,7 @@ public class QueueService {
         return waiting;
     }
 
+    // Determine Priority
     private int getPriorityValue(Priority priority) {
 
         if (priority == Priority.URGENT) {
@@ -82,6 +121,7 @@ public class QueueService {
         return 3;
     }
 
+    // Call Next Patient
     public QueueEntry callNextPatient() {
 
         List<QueueEntry> waiting = getWaitingPatients();
@@ -94,11 +134,18 @@ public class QueueService {
 
         nextPatient.callPatient();
 
-        updateEntry(nextPatient);
+        boolean updated = updateEntry(nextPatient);
 
-        return nextPatient;
+        // Notify Observers only if the update succeeds
+        if (updated) {
+            notifyPatientCalled(nextPatient);
+            return nextPatient;
+        }
+
+        return null;
     }
 
+    // Update Queue Entry
     public boolean updateEntry(QueueEntry updatedEntry) {
 
         if (updatedEntry == null) {
@@ -122,7 +169,12 @@ public class QueueService {
         return false;
     }
 
+    // Remove Patient from Queue
     public boolean removeFromQueue(String token) {
+
+        if (token == null) {
+            return false;
+        }
 
         List<QueueEntry> entries = repository.findAll();
 

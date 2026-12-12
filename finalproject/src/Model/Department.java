@@ -16,6 +16,7 @@ public class Department implements java.io.Serializable{
     private String departmentName;
     private String description;
     private boolean active;
+    private static final long serialVersionUID = 1L;
 
     public Department(String departmentId, String departmentName,
                       String description) {

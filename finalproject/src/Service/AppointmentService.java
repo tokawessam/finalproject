@@ -52,30 +52,43 @@ public class AppointmentService {
             return false;
         }
 
-        for (Appointment existing : repository.findAll()) {
+      for (Appointment existing : repository.findAll()) {
 
-            boolean sameDoctor = existing.getDoctor().getId()
-                    .equals(doctor.getId());
+    boolean activeAppointment =
+            existing.getStatus() == AppointmentStatus.BOOKED
+            || existing.getStatus() == AppointmentStatus.CHECKED_IN
+            || existing.getStatus() == AppointmentStatus.IN_PROGRESS;
 
-            boolean sameTime = existing.getDateTime()
-                    .equals(appointment.getDateTime());
+    if (!activeAppointment) {
+        continue;
+    }
 
-            boolean activeAppointment =
-                    existing.getStatus() == AppointmentStatus.BOOKED
-                    || existing.getStatus() == AppointmentStatus.CHECKED_IN
-                    || existing.getStatus() == AppointmentStatus.IN_PROGRESS;
+    LocalDateTime newStart = appointment.getDateTime();
 
-            if (sameDoctor && sameTime && activeAppointment) {
-                return false;
-            }
+    LocalDateTime newEnd = newStart.plusMinutes(
+            doctor.getAppointmentDuration()
+    );
 
-            boolean samePatient = existing.getPatient().getId()
-                    .equals(patient.getId());
+    LocalDateTime oldStart = existing.getDateTime();
 
-            if (samePatient && sameTime && activeAppointment) {
-                return false;
-            }
-        }
+    LocalDateTime oldEnd = oldStart.plusMinutes(
+            existing.getDoctor().getAppointmentDuration()
+    );
+
+    boolean overlap =
+            newStart.isBefore(oldEnd)
+            && oldStart.isBefore(newEnd);
+
+    boolean sameDoctor =
+            existing.getDoctor().getId().equals(doctor.getId());
+
+    boolean samePatient =
+            existing.getPatient().getId().equals(patient.getId());
+
+    if (overlap && (sameDoctor || samePatient)) {
+        return false;
+    }
+}
 
         repository.add(appointment);
 

@@ -19,6 +19,7 @@ public class QueueEntry implements java.io.Serializable{
     private Priority priority;
     private LocalDateTime checkInTime;
     private boolean called;
+    private static final long serialVersionUID = 1L;
 
     public QueueEntry(String token, Patient patient,
                       Doctor doctor, Priority priority) {

@@ -15,6 +15,7 @@ public abstract class Person implements java.io.Serializable {
     private String name;
     private String phone;
     private String address;
+    private static final long serialVersionUID = 1L;
 
     public Person(String id, String name, String phone, String address) {
         this.id = id;

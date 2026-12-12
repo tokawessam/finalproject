@@ -636,21 +636,282 @@ noShowTest.markNoShow();
 System.out.println("No Show Test: " + noShowTest.getStatus());
 System.out.println("\n===== NO SHOW TEST COMPLETED =====");      
 
+
+
+
+
+// FACTORY METHOD TEST
+
+System.out.println("\n===== FACTORY METHOD TEST =====");
+
+UserFactory adminFactory = new AdminFactory();
+UserFactory receptionistFactory = new ReceptionistFactory();
+UserFactory doctorFactory = new DoctorFactory();
+UserFactory pharmacistFactory = new PharmacistFactory();
+UserFactory accountantFactory = new AccountantFactory();
+
+User admin = adminFactory.createUser(
+        "U001", "admin", "1234", "Hospital Admin");
+
+User receptionist = receptionistFactory.createUser(
+        "U002", "reception", "1234", "Receptionist");
+
+User doctorUser = doctorFactory.createUser(
+        "U003", "doctor", "1234", "Doctor Account");
+
+User pharmacist = pharmacistFactory.createUser(
+        "U004", "pharmacist", "1234", "Pharmacist");
+
+User accountant = accountantFactory.createUser(
+        "U005", "accountant", "1234", "Accountant");
+
+System.out.println(admin.getFullName() + " - " + admin.getRole());
+System.out.println(receptionist.getFullName() + " - " + receptionist.getRole());
+System.out.println(doctorUser.getFullName() + " - " + doctorUser.getRole());
+System.out.println(pharmacist.getFullName() + " - " + pharmacist.getRole());
+System.out.println(accountant.getFullName() + " - " + accountant.getRole());
+
+System.out.println("Factory Method Test Completed!");
+
+
+
+
 // Strategy Pattern
+
+
 System.out.println("\n===== STRATEGY PATTERN TESTING =====");
-DiscountCalculator calculator =
+
+double strategySubtotal = 1000;
+
+// Percentage Discount - 10%
+DiscountCalculator strategyCalculator =
         new DiscountCalculator(new PercentageDiscount(10));
 
-double discount = calculator.calculate(1000);
+double percentageResult =
+        strategyCalculator.calculate(strategySubtotal);
 
-System.out.println("Discount: " + discount);
-System.out.println("Final Amount: " + (1000 - discount));
+System.out.println("Percentage Discount: " + percentageResult);
+System.out.println("Final Amount: " +
+        (strategySubtotal - percentageResult));
 
-calculator.setStrategy(new FixedDiscount(150));
+// Fixed Discount - 150
+strategyCalculator.setStrategy(new FixedDiscount(150));
 
-System.out.println("Fixed Discount: "
-        + calculator.calculate(1000));
-System.out.println("\n===== STRATEGY PATTERN TEST COMPLETED =====");      
+double fixedResult =
+        strategyCalculator.calculate(strategySubtotal);
+
+System.out.println("Fixed Discount: " + fixedResult);
+
+// No Discount
+strategyCalculator.setStrategy(new NoDiscount());
+
+double noDiscountResult =
+        strategyCalculator.calculate(strategySubtotal);
+
+System.out.println("No Discount: " + noDiscountResult);
+
+// Connect Strategy with Invoice
+
+double strategyDiscount =
+        new PercentageDiscount(10).calculateDiscount(1000);
+
+Invoice strategyInvoice = new Invoice(
+        "INV_STRATEGY_TEST",
+        patient,
+        1000,
+        strategyDiscount
+);
+
+System.out.println("\nInvoice Subtotal: 1000.0");
+System.out.println("Invoice Discount: "
+        + strategyDiscount);
+System.out.println("Invoice Total: "
+        + strategyInvoice.getTotal());
+
+System.out.println("\n===== STRATEGY PATTERN TEST COMPLETED =====");
+
+
+
+
+
+// DECOORATOR Pattern
+
+System.out.println("\n===== DECORATOR PATTERN TESTING =====");
+
+Bill bill = new BasicBill(500);
+
+bill = new ConsultationDecorator(bill, 200);
+
+bill = new LaboratoryDecorator(bill, 150);
+
+bill = new EmergencyDecorator(bill, 100);
+
+System.out.println(bill.getDescription());
+System.out.println("Total: " + bill.getCost());
+
+double subtotal = bill.getCost();
+
+Invoice decoratorInvoice = new Invoice("INV_DECORATOR_TEST",patient,subtotal,0);
+
+System.out.println("Invoice Total: " + decoratorInvoice.getTotal());
+
+System.out.println("\n===== DECORATOR PATTERN TEST COMPLETED =====");      
+
+
+
+
+// FACADE PATTERN TESTING
+
+
+System.out.println("\n===== FACADE PATTERN TESTING =====");
+
+HospitalFacade hospitalFacade = new HospitalFacade();
+
+System.out.println("Hospital Facade Created Successfully");
+
+// Test accessing Services through Facade
+
+System.out.println("Patient Service: "
+        + (hospitalFacade.getPatientService() != null));
+
+System.out.println("Doctor Service: "
+        + (hospitalFacade.getDoctorService() != null));
+
+System.out.println("Appointment Service: "
+        + (hospitalFacade.getAppointmentService() != null));
+
+System.out.println("Queue Service: "
+        + (hospitalFacade.getQueueService() != null));
+
+System.out.println("Pharmacy Service: "
+        + (hospitalFacade.getPharmacyService() != null));
+
+System.out.println("Invoice Service: "
+        + (hospitalFacade.getInvoiceService() != null));
+
+System.out.println("Payment Service: "
+        + (hospitalFacade.getPaymentService() != null));
+
+System.out.println("\n===== FACADE TEST COMPLETED =====");
+
+
+
+
+
+
+// OBSERVER PATTERN TESTING
+
+
+System.out.println("\n===== OBSERVER PATTERN TESTING =====");
+
+
+
+Patient observerPatient = new Patient("OBSERVER_PATIENT_" + testId," Mohamed", "01012345678","Alexandria",LocalDate.of(2000, 5, 10),"01098765432");
+
+QueueService observerQueue = new QueueService();
+
+DashboardObserver dashboard = new DashboardObserver();
+
+observerQueue.addObserver(dashboard);
+
+QueueEntry observerEntry = new QueueEntry(
+        "OBSERVER_TEST_" + testId,
+        observerPatient,
+        doctor,
+        Priority.URGENT
+);
+
+// Add Patient
+boolean observerAdded = observerQueue.addToQueue(observerEntry);
+
+System.out.println("Patient Added: " + observerAdded);
+
+// Call Next Patient
+QueueEntry calledEntry = observerQueue.callNextPatient();
+
+if (calledEntry != null) {
+    System.out.println("Patient Called: "
+            + calledEntry.getPatient().getName());
+}
+
+System.out.println("\n===== OBSERVER TEST COMPLETED =====");
+
+
+
+
+
+// TEMPLATE METHOD TESTING
+
+
+System.out.println("\n===== TEMPLATE METHOD TESTING =====");
+
+Patient workflowPatient = new Patient(
+        "WORKFLOW_TEST_" + testId,
+        "Workflow Patient",
+        "01011111111",
+        "Alexandria",
+        LocalDate.of(2000, 1, 1),
+        "01022222222"
+);
+
+PatientRegistrationWorkflow registrationWorkflow =
+        new PatientRegistrationWorkflow(workflowPatient);
+
+boolean workflowResult = registrationWorkflow.execute();
+
+System.out.println("Registration Result: " + workflowResult);
+
+System.out.println("\n===== TEMPLATE METHOD TEST COMPLETED =====");
+
+
+
+
+
+
+
+
+
+
+// BUILDER PATTERN TESTING
+
+
+System.out.println("\n===== BUILDER PATTERN TESTING =====");
+
+Prescription builtPrescription = new PrescriptionBuilder()
+        .setPrescriptionId("BUILDER_TEST_" + testId)
+        .setPatient(patient)
+        .setDoctor(doctor)
+        .setMedication(medication)
+        .setDosage("500 mg")
+        .setFrequency("Twice daily")
+        .setDuration("5 days")
+        .setInstructions("After meals")
+        .setPrescribedQuantity(3)
+        .build();
+
+System.out.println("Prescription ID: "
+        + builtPrescription.getPrescriptionId());
+
+System.out.println("Patient: "
+        + builtPrescription.getPatient().getName());
+
+System.out.println("Doctor: "
+        + builtPrescription.getDoctor().getName());
+
+System.out.println("Medication: "
+        + builtPrescription.getMedication().getName());
+
+System.out.println("Quantity: "
+        + builtPrescription.getPrescribedQuantity());
+
+System.out.println("\n===== BUILDER TEST COMPLETED =====");
+
+
+
+
+
+
+
 
 
 System.out.println("\n===== TESTING COMPLETED =====");

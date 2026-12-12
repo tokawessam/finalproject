@@ -18,6 +18,7 @@ public class Medication implements java.io.Serializable{
     private double price;
     private int quantity;
     private int reorderLevel;
+    private static final long serialVersionUID = 1L;
 
     public Medication(String medicationId, String name,
                       String description, double price,

@@ -21,6 +21,7 @@ public class MedicalRecord implements java.io.Serializable{
     private String diagnosis;
     private String notes;
     private LocalDateTime recordDate;
+    private static final long serialVersionUID = 1L;
 
     public MedicalRecord(String recordId, Patient patient,
                          Doctor doctor, String symptoms,

@@ -20,6 +20,7 @@ public class Invoice implements java.io.Serializable {
     private double paidAmount;
     private LocalDate invoiceDate;
     private InvoiceStatus status;
+    private static final long serialVersionUID = 1L;
 
     public Invoice(String invoiceId, Patient patient,
                    double subtotal, double discount) {
@@ -71,7 +72,7 @@ public class Invoice implements java.io.Serializable {
 
     public boolean makePayment(double amount) {
 
-        if (amount <= 0 || amount > getRemainingBalance()) {
+        if (amount <= 0 || !Double.isFinite(amount) || amount > getRemainingBalance()) {
             return false;
         }
 
@@ -85,4 +86,7 @@ public class Invoice implements java.io.Serializable {
 
         return true;
     }
+    public void setPaidAmount(double paidAmount) {
+    this.paidAmount = paidAmount;
+}
 }

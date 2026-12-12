@@ -14,6 +14,9 @@ public class Doctor extends Person {
     private String specialty;
     private double consultationFee;
     private boolean active;
+    private int appointmentDuration = 30;
+    private static final long serialVersionUID = 1L;
+    
 
     public Doctor(String id, String name, String phone,
                   String address, String specialty,
@@ -68,4 +71,18 @@ public class Doctor extends Person {
                 + "\nConsultation Fee: " + consultationFee
                 + "\nActive: " + active;
     }
+    public int getAppointmentDuration() {
+    return appointmentDuration;
+}
+
+public void setAppointmentDuration(int duration) {
+
+    if (duration <= 0) {
+        throw new IllegalArgumentException(
+                "Appointment duration must be positive."
+        );
+    }
+
+    appointmentDuration = duration;
+}
 }

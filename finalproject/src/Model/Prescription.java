@@ -23,7 +23,9 @@ public class Prescription implements java.io.Serializable{
     private String instructions;
     private LocalDate prescriptionDate;
     private boolean dispensed = false;
-
+    private int prescribedQuantity; 
+    private static final long serialVersionUID = 1L;
+    
     public Prescription(String prescriptionId, Patient patient,
                         Doctor doctor, Medication medication,
                         String dosage, String frequency,
@@ -38,6 +40,7 @@ public class Prescription implements java.io.Serializable{
         this.duration = duration;
         this.instructions = instructions;
         this.prescriptionDate = LocalDate.now();
+        this.prescribedQuantity = 1;
     }
 
     public String getPrescriptionId() {
@@ -81,5 +84,19 @@ public class Prescription implements java.io.Serializable{
 
 public void markAsDispensed() {
     dispensed = true;
+}
+public int getPrescribedQuantity() {
+    return prescribedQuantity;
+}
+
+public void setPrescribedQuantity(int quantity) {
+
+    if (quantity <= 0) {
+        throw new IllegalArgumentException(
+                "Prescribed quantity must be positive."
+        );
+    }
+
+    this.prescribedQuantity = quantity;
 }
 }

@@ -8,7 +8,6 @@ package Patterns;
  *
  * @author lenovo
  */
-
 import Model.*;
 
 public class AdminFactory extends UserFactory {

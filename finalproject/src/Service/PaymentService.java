@@ -28,37 +28,48 @@ public class PaymentService {
         invoiceService = new InvoiceService();
     }
 
-    public boolean makePayment(
-            String paymentId,
-            String invoiceId,
-            double amount,
-            String paymentMethod) {
+   public synchronized boolean makePayment(
+        String paymentId,
+        String invoiceId,
+        double amount,
+        String paymentMethod) {
 
-        if (paymentId == null || paymentId.trim().isEmpty()) {
-            return false;
-        }
+    if (paymentId == null || paymentId.trim().isEmpty()) {
+        return false;
+    }
 
-        if (invoiceId == null || amount <= 0) {
-            return false;
-        }
+    if (invoiceId == null || invoiceId.trim().isEmpty()) {
+        return false;
+    }
 
-        if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
-            return false;
-        }
+    if (amount <= 0 || !Double.isFinite(amount)) {
+        return false;
+    }
 
-        if (findPaymentById(paymentId) != null) {
-            return false;
-        }
+    if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
+        return false;
+    }
 
-        Invoice invoice = invoiceService.findInvoiceById(invoiceId);
+    if (findPaymentById(paymentId) != null) {
+        return false;
+    }
 
-        if (invoice == null) {
-            return false;
-        }
+    Invoice invoice = invoiceService.findInvoiceById(invoiceId);
 
-        if (amount > invoice.getRemainingBalance()) {
-            return false;
-        }
+    if (invoice == null || amount > invoice.getRemainingBalance()) {
+        return false;
+    }
+
+    double oldPaidAmount = invoice.getPaidAmount();
+
+    PaymentModel payment = new PaymentModel(
+            paymentId,
+            invoiceId,
+            amount,
+            paymentMethod
+    );
+
+    try {
 
         invoice.makePayment(amount);
 
@@ -66,17 +77,19 @@ public class PaymentService {
             return false;
         }
 
-        PaymentModel payment = new PaymentModel(
-                paymentId,
-                invoiceId,
-                amount,
-                paymentMethod
-        );
-
         repository.add(payment);
 
         return true;
+
+    } catch (RuntimeException e) {
+
+        invoice.setPaidAmount(oldPaidAmount);
+
+        invoiceService.updateInvoice(invoice);
+
+        throw e;
     }
+}
 
     public PaymentModel findPaymentById(String id) {
 

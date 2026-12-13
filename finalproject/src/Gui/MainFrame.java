@@ -9,15 +9,29 @@ package Gui;
  * @author moham
  */
 public class MainFrame extends javax.swing.JFrame {
+    private PatientPanel patientPanel;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
     /**
      * Creates new form MainFrame
      */
-    public MainFrame() {
-        initComponents();
-    }
+   public MainFrame() {
+    initComponents();
+
+    patientPanel = new PatientPanel();
+
+    patientsButton.addActionListener(e -> showPatientPanel());
+}
+   private void showPatientPanel() {
+    contentPanel.removeAll();
+
+    contentPanel.setLayout(new java.awt.BorderLayout());
+    contentPanel.add(patientPanel, java.awt.BorderLayout.CENTER);
+
+    contentPanel.revalidate();
+    contentPanel.repaint();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

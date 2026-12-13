@@ -9,21 +9,151 @@ package Gui;
  * @author moham
  */
 public class MainFrame extends javax.swing.JFrame {
+
     private PatientPanel patientPanel;
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
     /**
      * Creates new form MainFrame
      */
-   public MainFrame() {
+  public MainFrame() {
     initComponents();
 
     patientPanel = new PatientPanel();
 
+    setupMainFrame();
+
     patientsButton.addActionListener(e -> showPatientPanel());
+    dashboardButton.addActionListener(e -> showDashboard());
 }
-   private void showPatientPanel() {
+  private void setupMainFrame() {
+      
+
+    setSize(1200, 750);
+    setResizable(false);
+    setLocationRelativeTo(null);
+
+    getContentPane().setLayout(null);
+
+    // Sidebar
+    sidebarPanel.setBounds(0, 0, 200, 713);
+    setupSidebar();
+
+    // Header
+    headerPanel.setBounds(200, 0, 984, 85);
+
+    // Main content
+    contentPanel.setBounds(200, 85, 984, 628);
+
+    // Dashboard
+    dashboardPanel.setBounds(0, 0, 984, 628);
+
+    // Background colors
+    sidebarPanel.setBackground(new java.awt.Color(8, 43, 72));
+
+    headerPanel.setBackground(java.awt.Color.WHITE);
+
+    contentPanel.setBackground(new java.awt.Color(240, 246, 253));
+
+    dashboardPanel.setBackground(new java.awt.Color(240, 246, 253));
+
+    // Add main components
+    getContentPane().add(sidebarPanel);
+    getContentPane().add(headerPanel);
+    getContentPane().add(contentPanel);
+
+    // Show dashboard initially
+    contentPanel.setLayout(null);
+    contentPanel.add(dashboardPanel);
+
+    revalidate();
+    repaint();
+}
+   private void setupSidebar() {
+
+    sidebarPanel.setLayout(null);
+    sidebarPanel.setBackground(new java.awt.Color(8, 43, 72));
+
+    // Hospital title
+    hospitalTitleLabel.setText("<html>SMART<br>HOSPITAL</html>");
+    hospitalTitleLabel.setBounds(18, 25, 170, 65);
+    hospitalTitleLabel.setFont(new java.awt.Font("Arial", 1, 19));
+    hospitalTitleLabel.setForeground(java.awt.Color.WHITE);
+    hospitalTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+
+    // Navigation buttons
+    styleSidebarButton(dashboardButton, 110, true);
+    styleSidebarButton(patientsButton, 156, false);
+    styleSidebarButton(doctorsButton, 202, false);
+    styleSidebarButton(departmentsButton, 248, false);
+    styleSidebarButton(appointmentsButton, 294, false);
+    styleSidebarButton(queueButton, 340, false);
+    styleSidebarButton(medicalRecordsButton, 386, false);
+    styleSidebarButton(pharmacyButton, 432, false);
+    styleSidebarButton(billingButton, 478, false);
+    styleSidebarButton(reportsButton, 524, false);
+
+    // Logout
+    logoutButton.setBounds(15, 630, 170, 38);
+    logoutButton.setFont(new java.awt.Font("Arial", 0, 15));
+    logoutButton.setForeground(java.awt.Color.WHITE);
+    logoutButton.setBackground(new java.awt.Color(8, 43, 72));
+    logoutButton.setOpaque(true);
+    logoutButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 15, 5, 5));
+    logoutButton.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    logoutButton.setFocusPainted(false);
+}
+   private void styleSidebarButton(
+        javax.swing.JButton button, int y, boolean selected) {
+
+    button.setBounds(15, y, 170, 38);
+
+    button.setFont(new java.awt.Font("Arial", 0, 15));
+
+    button.setForeground(java.awt.Color.WHITE);
+
+    if (selected) {
+        button.setBackground(new java.awt.Color(20, 91, 145));
+
+        button.setBorder(
+            javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(
+                    0, 5, 0, 0,
+                    new java.awt.Color(0, 200, 170)
+                ),
+                javax.swing.BorderFactory.createEmptyBorder(5, 12, 5, 5)
+            )
+        );
+    } else {
+        button.setBackground(new java.awt.Color(8, 43, 72));
+
+        button.setBorder(
+            javax.swing.BorderFactory.createEmptyBorder(5, 17, 5, 5)
+        );
+    }
+
+    button.setOpaque(true);
+    button.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+    button.setFocusPainted(false);
+    button.setContentAreaFilled(true);
+}
+private void showDashboard() {
+
+    contentPanel.removeAll();
+
+    contentPanel.setLayout(null);
+
+    dashboardPanel.setBounds(0, 0, 984, 628);
+
+    contentPanel.add(dashboardPanel);
+
+    contentPanel.revalidate();
+    contentPanel.repaint();
+}
+
+private void showPatientPanel() {
+
     contentPanel.removeAll();
 
     contentPanel.setLayout(new java.awt.BorderLayout());
@@ -32,6 +162,8 @@ public class MainFrame extends javax.swing.JFrame {
     contentPanel.revalidate();
     contentPanel.repaint();
 }
+
+   
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -78,15 +210,18 @@ public class MainFrame extends javax.swing.JFrame {
         setTitle("Smart Hospital Management System");
         setPreferredSize(new java.awt.Dimension(1200, 750));
         setResizable(false);
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         sidebarPanel.setBackground(new java.awt.Color(25, 55, 85));
-        sidebarPanel.setPreferredSize(new java.awt.Dimension(230, 750));
+        sidebarPanel.setPreferredSize(new java.awt.Dimension(200, 713));
+        sidebarPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         hospitalTitleLabel.setFont(new java.awt.Font("Arial", 1, 20)); // NOI18N
         hospitalTitleLabel.setForeground(new java.awt.Color(255, 255, 255));
         hospitalTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         hospitalTitleLabel.setText("\tSMART HOSPITAL");
         hospitalTitleLabel.setPreferredSize(new java.awt.Dimension(190, 50));
+        sidebarPanel.add(hospitalTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(22, 18, 189, -1));
 
         dashboardButton.setBackground(new java.awt.Color(25, 55, 85));
         dashboardButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -95,6 +230,7 @@ public class MainFrame extends javax.swing.JFrame {
         dashboardButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         dashboardButton.setFocusable(false);
         dashboardButton.setPreferredSize(new java.awt.Dimension(76, 20));
+        sidebarPanel.add(dashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 97, -1, -1));
 
         patientsButton.setBackground(new java.awt.Color(25, 55, 85));
         patientsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -102,6 +238,7 @@ public class MainFrame extends javax.swing.JFrame {
         patientsButton.setText("Patients");
         patientsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         patientsButton.setFocusable(false);
+        sidebarPanel.add(patientsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 123, -1, -1));
 
         doctorsButton.setBackground(new java.awt.Color(25, 55, 85));
         doctorsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -110,6 +247,7 @@ public class MainFrame extends javax.swing.JFrame {
         doctorsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         doctorsButton.setFocusable(false);
         doctorsButton.setPreferredSize(new java.awt.Dimension(56, 20));
+        sidebarPanel.add(doctorsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 149, -1, -1));
 
         billingButton.setBackground(new java.awt.Color(25, 55, 85));
         billingButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -117,6 +255,7 @@ public class MainFrame extends javax.swing.JFrame {
         billingButton.setText("Billing");
         billingButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         billingButton.setFocusable(false);
+        sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 305, -1, -1));
 
         reportsButton.setBackground(new java.awt.Color(25, 55, 85));
         reportsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -124,6 +263,7 @@ public class MainFrame extends javax.swing.JFrame {
         reportsButton.setText("Reports");
         reportsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         reportsButton.setFocusable(false);
+        sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 331, -1, -1));
 
         pharmacyButton.setBackground(new java.awt.Color(25, 55, 85));
         pharmacyButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -131,6 +271,7 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyButton.setText("Pharmacy");
         pharmacyButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         pharmacyButton.setFocusable(false);
+        sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 279, -1, -1));
 
         appointmentsButton.setBackground(new java.awt.Color(25, 55, 85));
         appointmentsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -139,6 +280,7 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         appointmentsButton.setFocusable(false);
         appointmentsButton.setPreferredSize(new java.awt.Dimension(96, 20));
+        sidebarPanel.add(appointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 201, -1, -1));
 
         queueButton.setBackground(new java.awt.Color(25, 55, 85));
         queueButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -146,6 +288,7 @@ public class MainFrame extends javax.swing.JFrame {
         queueButton.setText("Queue");
         queueButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         queueButton.setFocusable(false);
+        sidebarPanel.add(queueButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 227, -1, -1));
 
         medicalRecordsButton.setBackground(new java.awt.Color(25, 55, 85));
         medicalRecordsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -153,6 +296,7 @@ public class MainFrame extends javax.swing.JFrame {
         medicalRecordsButton.setText("Medical Records");
         medicalRecordsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         medicalRecordsButton.setFocusable(false);
+        sidebarPanel.add(medicalRecordsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 253, -1, -1));
 
         departmentsButton.setBackground(new java.awt.Color(25, 55, 85));
         departmentsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -160,6 +304,7 @@ public class MainFrame extends javax.swing.JFrame {
         departmentsButton.setText("Departments");
         departmentsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         departmentsButton.setFocusable(false);
+        sidebarPanel.add(departmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 175, -1, -1));
 
         logoutButton.setBackground(new java.awt.Color(25, 55, 85));
         logoutButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -167,106 +312,40 @@ public class MainFrame extends javax.swing.JFrame {
         logoutButton.setText("Logout");
         logoutButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         logoutButton.setFocusable(false);
+        sidebarPanel.add(logoutButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 395, -1, -1));
 
-        javax.swing.GroupLayout sidebarPanelLayout = new javax.swing.GroupLayout(sidebarPanel);
-        sidebarPanel.setLayout(sidebarPanelLayout);
-        sidebarPanelLayout.setHorizontalGroup(
-            sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sidebarPanelLayout.createSequentialGroup()
-                .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(sidebarPanelLayout.createSequentialGroup()
-                        .addContainerGap()
-                        .addGroup(sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(dashboardButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(patientsButton)
-                            .addComponent(doctorsButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(appointmentsButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(queueButton)
-                            .addComponent(medicalRecordsButton)
-                            .addComponent(pharmacyButton)
-                            .addComponent(billingButton)
-                            .addComponent(reportsButton)
-                            .addComponent(departmentsButton)
-                            .addComponent(logoutButton)))
-                    .addGroup(sidebarPanelLayout.createSequentialGroup()
-                        .addGap(22, 22, 22)
-                        .addComponent(hospitalTitleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(19, Short.MAX_VALUE))
-        );
-        sidebarPanelLayout.setVerticalGroup(
-            sidebarPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(sidebarPanelLayout.createSequentialGroup()
-                .addGap(18, 18, 18)
-                .addComponent(hospitalTitleLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(29, 29, 29)
-                .addComponent(dashboardButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(patientsButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(doctorsButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(departmentsButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(appointmentsButton, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(queueButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(medicalRecordsButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(pharmacyButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(billingButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(reportsButton)
-                .addGap(44, 44, 44)
-                .addComponent(logoutButton)
-                .addContainerGap(335, Short.MAX_VALUE))
-        );
+        getContentPane().add(sidebarPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
 
         headerPanel.setBackground(new java.awt.Color(255, 255, 255));
         headerPanel.setName("headerPanel"); // NOI18N
-        headerPanel.setPreferredSize(new java.awt.Dimension(970, 75));
+        headerPanel.setPreferredSize(new java.awt.Dimension(984, 85));
+        headerPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         headerTitle.setFont(new java.awt.Font("Arial", 1, 22)); // NOI18N
         headerTitle.setForeground(new java.awt.Color(102, 102, 102));
         headerTitle.setText("Hospital Management Dashboard");
         headerTitle.setPreferredSize(new java.awt.Dimension(500, 45));
+        headerPanel.add(headerTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 28, -1, -1));
 
         userLabel.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
         userLabel.setText("Administrator");
         userLabel.setPreferredSize(new java.awt.Dimension(250, 35));
+        headerPanel.add(userLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(701, 35, -1, -1));
 
-        javax.swing.GroupLayout headerPanelLayout = new javax.swing.GroupLayout(headerPanel);
-        headerPanel.setLayout(headerPanelLayout);
-        headerPanelLayout.setHorizontalGroup(
-            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, headerPanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(headerTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 181, Short.MAX_VALUE)
-                .addComponent(userLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(33, 33, 33))
-        );
-        headerPanelLayout.setVerticalGroup(
-            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(headerPanelLayout.createSequentialGroup()
-                .addGap(28, 28, 28)
-                .addGroup(headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(headerTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(userLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+        getContentPane().add(headerPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(266, 0, -1, -1));
 
         contentPanel.setBackground(new java.awt.Color(245, 248, 252));
         contentPanel.setPreferredSize(new java.awt.Dimension(970, 675));
 
         dashboardPanel.setBackground(new java.awt.Color(245, 248, 252));
-        dashboardPanel.setPreferredSize(new java.awt.Dimension(970, 675));
+        dashboardPanel.setPreferredSize(new java.awt.Dimension(984, 628));
+        dashboardPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         dashboardTitle.setFont(new java.awt.Font("Arial", 1, 28)); // NOI18N
         dashboardTitle.setForeground(new java.awt.Color(25, 55, 85));
         dashboardTitle.setText("Dashboard Overview");
         dashboardTitle.setPreferredSize(new java.awt.Dimension(900, 50));
+        dashboardPanel.add(dashboardTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 6, 951, -1));
 
         patientsCard.setBackground(new java.awt.Color(255, 255, 255));
         patientsCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
@@ -301,6 +380,8 @@ public class MainFrame extends javax.swing.JFrame {
                 .addGap(17, 17, 17))
         );
 
+        dashboardPanel.add(patientsCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(24, 97, -1, -1));
+
         Payments.setBackground(new java.awt.Color(255, 255, 255));
         Payments.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         Payments.setPreferredSize(new java.awt.Dimension(420, 190));
@@ -333,6 +414,8 @@ public class MainFrame extends javax.swing.JFrame {
                 .addComponent(paymentsCountLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17))
         );
+
+        dashboardPanel.add(Payments, new org.netbeans.lib.awtextra.AbsoluteConstraints(486, 381, -1, -1));
 
         Doctors.setBackground(new java.awt.Color(255, 255, 255));
         Doctors.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
@@ -367,6 +450,8 @@ public class MainFrame extends javax.swing.JFrame {
                 .addComponent(doctorsCountLabel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(17, 17, 17))
         );
+
+        dashboardPanel.add(Doctors, new org.netbeans.lib.awtextra.AbsoluteConstraints(508, 97, -1, -1));
 
         Appointments.setBackground(new java.awt.Color(255, 255, 255));
         Appointments.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
@@ -407,44 +492,7 @@ public class MainFrame extends javax.swing.JFrame {
                 .addGap(17, 17, 17))
         );
 
-        javax.swing.GroupLayout dashboardPanelLayout = new javax.swing.GroupLayout(dashboardPanel);
-        dashboardPanel.setLayout(dashboardPanelLayout);
-        dashboardPanelLayout.setHorizontalGroup(
-            dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(dashboardPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(dashboardTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 937, Short.MAX_VALUE)
-                .addGap(27, 27, 27))
-            .addGroup(dashboardPanelLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(patientsCard, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Appointments, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGroup(dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(dashboardPanelLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(Doctors, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(56, 56, 56))
-                    .addGroup(dashboardPanelLayout.createSequentialGroup()
-                        .addGap(42, 42, 42)
-                        .addComponent(Payments, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-        );
-        dashboardPanelLayout.setVerticalGroup(
-            dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(dashboardPanelLayout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(dashboardTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(41, 41, 41)
-                .addGroup(dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(patientsCard, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Doctors, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 141, Short.MAX_VALUE)
-                .addGroup(dashboardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(Appointments, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Payments, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(57, 57, 57))
-        );
+        dashboardPanel.add(Appointments, new org.netbeans.lib.awtextra.AbsoluteConstraints(24, 381, -1, -1));
 
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
         contentPanel.setLayout(contentPanelLayout);
@@ -463,29 +511,7 @@ public class MainFrame extends javax.swing.JFrame {
                 .addGap(18, 18, 18))
         );
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(sidebarPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 36, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(contentPanel, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(headerPanel, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap())
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(contentPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(sidebarPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(3225, Short.MAX_VALUE))
-        );
+        getContentPane().add(contentPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(266, 81, -1, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents

@@ -4,18 +4,447 @@
  */
 package Gui;
 
+import Model.Patient;
+import Service.PatientService;
+
+import javax.swing.table.DefaultTableModel;
+import java.util.List;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.UUID;
+
+import javax.swing.JOptionPane;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+/**
+ *
+ * @author moham
+ */
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
 /**
  *
  * @author moham
  */
 public class PatientPanel extends javax.swing.JPanel {
 
-    /**
-     * Creates new form PatientPanel
-     */
+    private final PatientService patientService = new PatientService();
+
+    private String editingPatientId = null;
+
+    private final DateTimeFormatter dateFormatter
+            = DateTimeFormatter.ofPattern("MM/dd/uuuu")
+                    .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+
+    // ==========================================
+    // CONSTRUCTOR
+    // ==========================================
     public PatientPanel() {
+
         initComponents();
+
         phoneErrorLabel.setVisible(false);
+
+        loadPatients();
+
+        // New Patient button
+        newPatientButton.addActionListener(e -> clearForm());
+
+        // Clear button
+        clearPatientFormButton.addActionListener(e -> clearForm());
+
+        // Save button
+        savePatientButton.addActionListener(e -> savePatient());
+
+        // Search functionality
+        setupSearch();
+
+        // Search filter
+        searchFilterComboBox.addActionListener(e -> filterPatients());
+
+        // Table selection
+        setupTableSelection();
+
+        // Patient-related actions
+        medicalHistoryButton.addActionListener(
+                e -> showPatientAction("Medical History"));
+
+        patientAppointmentsButton.addActionListener(
+                e -> showPatientAction("Appointments"));
+
+        patientInvoicesButton.addActionListener(
+                e -> showPatientAction("Invoices"));
+    }
+
+    // ==========================================
+    // LOAD PATIENTS
+    // ==========================================
+    private void loadPatients() {
+
+        filterPatients();
+    }
+
+    // ==========================================
+    // CLEAR FORM
+    // ==========================================
+    private void clearForm() {
+
+        editingPatientId = null;
+
+        patientNameField.setText("");
+        patientPhoneField.setText("");
+        patientAddressField.setText("");
+        patientBirthDateField.setText("mm/dd/yyyy");
+        emergencyContactField.setText("");
+
+        phoneErrorLabel.setVisible(false);
+
+        patientFormTitleLabel.setText("Register / edit patient");
+        savePatientButton.setText("Save patient");
+
+        patientsTable.clearSelection();
+    }
+
+    // ==========================================
+    // SAVE / ADD / UPDATE PATIENT
+    // ==========================================
+    private void savePatient() {
+
+        String name = patientNameField.getText().trim();
+        String phone = patientPhoneField.getText().trim();
+        String address = patientAddressField.getText().trim();
+        String birthDateText = patientBirthDateField.getText().trim();
+        String emergencyContact = emergencyContactField.getText().trim();
+
+        // Validate empty fields
+        if (name.isEmpty()
+                || phone.isEmpty()
+                || address.isEmpty()
+                || birthDateText.isEmpty()
+                || birthDateText.equalsIgnoreCase("mm/dd/yyyy")
+                || emergencyContact.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please fill in all fields.",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        // Validate phone number
+        if (!phone.matches("\\d{11}")) {
+
+            phoneErrorLabel.setVisible(true);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Phone number must contain exactly 11 digits.",
+                    "Invalid Phone",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        phoneErrorLabel.setVisible(false);
+
+        // Validate date of birth
+        LocalDate dateOfBirth;
+
+        try {
+
+            dateOfBirth = LocalDate.parse(birthDateText, dateFormatter);
+
+            if (dateOfBirth.isAfter(LocalDate.now())) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Date of birth cannot be in the future.",
+                        "Invalid Date",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
+        } catch (DateTimeParseException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Enter a valid date in MM/dd/yyyy format.",
+                    "Invalid Date",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        // Generate ID for new patients
+        String patientId = editingPatientId;
+
+        if (patientId == null) {
+
+            patientId = "P-" + UUID.randomUUID()
+                    .toString()
+                    .substring(0, 8)
+                    .toUpperCase();
+        }
+
+        // Create patient object
+        Patient patient = new Patient(
+                patientId,
+                name,
+                phone,
+                address,
+                dateOfBirth,
+                emergencyContact
+        );
+
+        boolean success;
+
+        // Add or update
+        if (editingPatientId == null) {
+
+            success = patientService.addPatient(patient);
+
+        } else {
+
+            // Preserve inactive status when editing
+            Patient oldPatient
+                    = patientService.findPatientById(editingPatientId);
+
+            if (oldPatient != null && !oldPatient.isActive()) {
+                patient.deactivate();
+            }
+
+            success = patientService.updatePatient(patient);
+        }
+
+        // Display result
+        if (success) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Patient saved successfully!",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            clearForm();
+            loadPatients();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not save patient. Please try again.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // ==========================================
+    // SEARCH SETUP
+    // ==========================================
+    private void setupSearch() {
+
+        searchPatientField.getDocument().addDocumentListener(
+                new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filterPatients();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filterPatients();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filterPatients();
+            }
+        });
+    }
+
+    // ==========================================
+    // FILTER PATIENTS
+    // ==========================================
+    private void filterPatients() {
+
+        DefaultTableModel model
+                = (DefaultTableModel) patientsTable.getModel();
+
+        model.setRowCount(0);
+
+        List<Patient> patients = patientService.getAllPatients();
+
+        String searchText = searchPatientField.getText()
+                .trim()
+                .toLowerCase();
+
+        // Treat placeholder as an empty search
+        if (searchText.equals("search patients")) {
+            searchText = "";
+        }
+
+        int selectedFilter = searchFilterComboBox.getSelectedIndex();
+
+        for (Patient patient : patients) {
+
+            String value = "";
+
+            // Search by selected category
+            switch (selectedFilter) {
+
+                case 0:
+                    value = patient.getName();
+                    break;
+
+                case 1:
+                    value = patient.getId();
+                    break;
+
+                case 2:
+                    value = patient.getPhone();
+                    break;
+
+                default:
+                    value = "";
+            }
+
+            if (value == null) {
+                value = "";
+            }
+
+            // Check search match
+            if (value.toLowerCase().contains(searchText)) {
+
+                Object[] row = {
+                    patient.getId(),
+                    patient.getName(),
+                    patient.getPhone(),
+                    patient.getDateOfBirth() == null
+                    ? ""
+                    : patient.getDateOfBirth().format(dateFormatter),
+                    patient.isActive() ? "Active" : "Inactive"
+                };
+
+                model.addRow(row);
+            }
+        }
+    }
+
+    // ==========================================
+    // TABLE SELECTION
+    // ==========================================
+    
+    private void setupTableSelection() {
+
+        patientsTable.getSelectionModel().addListSelectionListener(e -> {
+
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
+
+            int selectedRow = patientsTable.getSelectedRow();
+
+            if (selectedRow == -1) {
+                return;
+            }
+
+            // Convert view row to model row
+            int modelRow = patientsTable.convertRowIndexToModel(selectedRow);
+
+            String patientId = patientsTable.getModel()
+                    .getValueAt(modelRow, 0).toString();
+
+            Patient patient
+                    = patientService.findPatientById(patientId);
+
+            if (patient == null) {
+                return;
+            }
+
+            // Fill form with patient information
+            editingPatientId = patient.getId();
+
+            patientNameField.setText(patient.getName());
+            patientPhoneField.setText(patient.getPhone());
+            patientAddressField.setText(patient.getAddress());
+
+            if (patient.getDateOfBirth() != null) {
+
+                patientBirthDateField.setText(
+                        patient.getDateOfBirth().format(dateFormatter)
+                );
+
+            } else {
+
+                patientBirthDateField.setText("");
+            }
+
+            emergencyContactField.setText(
+                    patient.getEmergencyContact()
+            );
+
+            phoneErrorLabel.setVisible(false);
+
+            patientFormTitleLabel.setText("Edit patient");
+
+            savePatientButton.setText("Update patient");
+        });
+    }
+
+    // ==========================================
+    // MEDICAL HISTORY / APPOINTMENTS / INVOICES
+    // ==========================================
+    private void showPatientAction(String action) {
+
+        int selectedRow = patientsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a patient first.",
+                    "No Patient Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        int modelRow = patientsTable.convertRowIndexToModel(selectedRow);
+
+        String patientId = patientsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        Patient patient
+                = patientService.findPatientById(patientId);
+
+        if (patient == null) {
+            return;
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                action + " for:\n\n"
+                + patient.getName()
+                + "\nPatient ID: " + patient.getId()
+                + "\n\nThis section will be connected to its screen next.",
+                action,
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     /**

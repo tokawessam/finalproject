@@ -8,7 +8,6 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.Department;
 import Repository.FileRepository;
 import java.util.List;
@@ -55,5 +54,81 @@ public class DepartmentService {
 
     public List<Department> getAllDepartments() {
         return repository.findAll();
+    }
+
+    public String generateDepartmentId() {
+
+        int nextId = 1;
+
+        for (Department department : repository.findAll()) {
+
+            String id = department.getDepartmentId();
+
+            if (id != null && id.startsWith("DEP")) {
+
+                try {
+                    int number = Integer.parseInt(id.substring(3));
+
+                    if (number >= nextId) {
+                        nextId = number + 1;
+                    }
+
+                } catch (NumberFormatException e) {
+                    // Ignore IDs that don't follow the DEP001 format
+                }
+            }
+        }
+
+        return String.format("DEP%03d", nextId);
+    }
+
+    public boolean updateDepartment(Department updatedDepartment) {
+
+        if (updatedDepartment == null) {
+            return false;
+        }
+
+        List<Department> departments = repository.findAll();
+
+        for (Department department : departments) {
+
+            if (department.getDepartmentId().equals(
+                    updatedDepartment.getDepartmentId())) {
+
+                department.setDepartmentName(
+                        updatedDepartment.getDepartmentName());
+
+                department.setDescription(
+                        updatedDepartment.getDescription());
+
+                repository.saveAll(departments);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public boolean toggleDepartmentStatus(String departmentId) {
+
+        List<Department> departments = repository.findAll();
+
+        for (Department department : departments) {
+
+            if (department.getDepartmentId().equals(departmentId)) {
+
+                if (department.isActive()) {
+                    department.deactivate();
+                } else {
+                    department.activate();
+                }
+
+                repository.saveAll(departments);
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -8,8 +8,6 @@ package Service;
  *
  * @author lenovo
  */
-
-
 import Model.Doctor;
 import Repository.FileRepository;
 import java.util.List;
@@ -96,5 +94,69 @@ public class DoctorService {
         doctor.deactivate();
 
         return updateDoctor(doctor);
+    }
+
+    public boolean activateDoctor(String id) {
+
+        Doctor doctor = findDoctorById(id);
+
+        if (doctor == null) {
+            return false;
+        }
+
+        doctor.activate();
+
+        return updateDoctor(doctor);
+    }
+
+    public boolean assignDepartment(String doctorId, String departmentId) {
+
+        Doctor doctor = findDoctorById(doctorId);
+
+        if (doctor == null) {
+            return false;
+        }
+
+        Service.DepartmentService departmentService
+                = new Service.DepartmentService();
+
+        Model.Department department
+                = departmentService.findDepartmentById(departmentId);
+
+        if (department == null || !department.isActive()) {
+            return false;
+        }
+
+        doctor.setDepartmentId(departmentId);
+
+        return updateDoctor(doctor);
+    }
+
+    public String generateDoctorId() {
+
+        List<Doctor> doctors = repository.findAll();
+
+        int maxId = 0;
+
+        for (Doctor doctor : doctors) {
+
+            String id = doctor.getId();
+
+            if (id != null && id.startsWith("DOC")) {
+
+                try {
+                    int number = Integer.parseInt(id.substring(3));
+
+                    if (number > maxId) {
+                        maxId = number;
+                    }
+
+                } catch (NumberFormatException e) {
+                    // Ignore IDs that don't follow the DOC001 format.
+                }
+            }
+        }
+
+        return String.format("DOC%03d", maxId + 1);
     }
 }

@@ -8,25 +8,32 @@ package Model;
  *
  * @author lenovo
  */
-
 public class Doctor extends Person {
 
     private String specialty;
+    private String departmentId;
     private double consultationFee;
     private boolean active;
     private int appointmentDuration = 30;
     private static final long serialVersionUID = 1L;
-    
 
     public Doctor(String id, String name, String phone,
-                  String address, String specialty,
-                  double consultationFee) {
+            String address, String specialty,
+            double consultationFee) {
 
         super(id, name, phone, address);
 
         this.specialty = specialty;
         this.consultationFee = consultationFee;
         this.active = true;
+    }
+
+    public String getDepartmentId() {
+        return departmentId;
+    }
+
+    public void setDepartmentId(String departmentId) {
+        this.departmentId = departmentId;
     }
 
     public String getSpecialty() {
@@ -71,18 +78,19 @@ public class Doctor extends Person {
                 + "\nConsultation Fee: " + consultationFee
                 + "\nActive: " + active;
     }
+
     public int getAppointmentDuration() {
-    return appointmentDuration;
-}
-
-public void setAppointmentDuration(int duration) {
-
-    if (duration <= 0) {
-        throw new IllegalArgumentException(
-                "Appointment duration must be positive."
-        );
+        return appointmentDuration;
     }
 
-    appointmentDuration = duration;
-}
+    public void setAppointmentDuration(int duration) {
+
+        if (duration <= 0) {
+            throw new IllegalArgumentException(
+                    "Appointment duration must be positive."
+            );
+        }
+
+        appointmentDuration = duration;
+    }
 }

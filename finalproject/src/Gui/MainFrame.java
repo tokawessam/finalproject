@@ -174,6 +174,7 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         appointmentsButton.setFocusable(false);
         appointmentsButton.setPreferredSize(new java.awt.Dimension(96, 20));
+        appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         sidebarPanel.add(appointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 286, -1, -1));
 
         queueButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -340,7 +341,7 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanelLayout.setVerticalGroup(
             contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, contentPanelLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap(29, Short.MAX_VALUE)
                 .addComponent(dashboardPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18))
         );
@@ -354,6 +355,10 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         showDepartmentPanel();
     }//GEN-LAST:event_departmentsButtonActionPerformed
+
+    private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_appointmentsButtonActionPerformed
 
     /**
      * @param args the command line arguments

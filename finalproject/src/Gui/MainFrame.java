@@ -12,6 +12,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private PatientPanel patientPanel;
     private DepartmentPanel departmentPanel;
+    private DoctorPanel doctorPanel;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -23,9 +24,11 @@ public class MainFrame extends javax.swing.JFrame {
 
         patientPanel = new PatientPanel();
         departmentPanel = new DepartmentPanel();
+        doctorPanel = new DoctorPanel();
 
         patientsButton.addActionListener(e -> showPatientPanel());
         dashboardButton.addActionListener(e -> showDashboard());
+        doctorsButton.addActionListener(e -> showDoctorPanel());
     }
 
     private void showDashboard() {
@@ -58,6 +61,13 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.revalidate();
         contentPanel.repaint();
     }
+    private void showDoctorPanel() {
+    contentPanel.removeAll();
+    contentPanel.setLayout(new java.awt.BorderLayout());
+    contentPanel.add(doctorPanel, java.awt.BorderLayout.CENTER);
+    contentPanel.revalidate();
+    contentPanel.repaint();
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

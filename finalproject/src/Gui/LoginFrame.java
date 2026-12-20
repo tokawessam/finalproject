@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package Gui;
+
 import javax.swing.JOptionPane;
 
 /**
@@ -10,7 +11,10 @@ import javax.swing.JOptionPane;
  * @author moham
  */
 public class LoginFrame extends javax.swing.JFrame {
-    
+
+    private Service.UserService userService
+            = new Service.UserService();
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginFrame.class.getName());
 
     /**
@@ -201,30 +205,57 @@ public class LoginFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
+        // TODO add your handling code here:
+
         String username = usernameField.getText().trim();
 
         String password = new String(
-            passwordField.getPassword()
+                passwordField.getPassword()
         );
+
+        String selectedRole = roleBox.getSelectedItem().toString();
 
         if (username.isEmpty() || password.isEmpty()) {
 
             JOptionPane.showMessageDialog(
-                this,
-                "Please enter your username and password."
+                    this,
+                    "Please enter your username and password.",
+                    "Missing Information",
+                    JOptionPane.WARNING_MESSAGE
             );
 
             return;
         }
 
-        JOptionPane.showMessageDialog(
-            this,
-            "Welcome " + username
+        Model.User user = userService.authenticate(
+                username,
+                password,
+                selectedRole
         );
+
+        if (user == null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Invalid username, password, or role.",
+                    "Login Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            passwordField.setText("");
+            return;
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Welcome " + user.getFullName() + "!"
+        );
+
+        MainFrame mainFrame = new MainFrame(user);
+        mainFrame.setVisible(true);
 
         this.dispose();
 
-        new MainFrame().setVisible(true);        // TODO add your handling code here:
     }//GEN-LAST:event_loginButtonActionPerformed
 
     /**

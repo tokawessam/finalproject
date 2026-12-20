@@ -23,6 +23,11 @@ public class DoctorPanel extends javax.swing.JPanel {
      */
     public DoctorPanel() {
         initComponents();
+        doctorsTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateToggleDoctorButtonText();
+            }
+        });
 
         searchDoctorField.getDocument().addDocumentListener(
                 new javax.swing.event.DocumentListener() {
@@ -81,6 +86,49 @@ public class DoctorPanel extends javax.swing.JPanel {
                 doctor.getAppointmentDuration(),
                 status
             });
+        }
+        updateToggleDoctorButtonText();
+    }
+
+    private void updateToggleDoctorButtonText() {
+
+        int selectedRow = doctorsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            toggleDoctorStatusButton.setText("Select a Doctor");
+            toggleDoctorStatusButton.setBackground(
+                    new java.awt.Color(85, 100, 115)
+            );
+            return;
+        }
+
+        int modelRow = doctorsTable.convertRowIndexToModel(selectedRow);
+
+        String doctorId = doctorsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        Model.Doctor doctor = doctorService.findDoctorById(doctorId);
+
+        if (doctor != null) {
+
+            if (doctor.isActive()) {
+
+                toggleDoctorStatusButton.setText("Deactivate Doctor");
+
+                // Red button
+                toggleDoctorStatusButton.setBackground(
+                        new java.awt.Color(190, 55, 55)
+                );
+
+            } else {
+
+                toggleDoctorStatusButton.setText("Activate Doctor");
+
+                // Green button
+                toggleDoctorStatusButton.setBackground(
+                        new java.awt.Color(40, 145, 90)
+                );
+            }
         }
     }
 
@@ -228,6 +276,7 @@ public class DoctorPanel extends javax.swing.JPanel {
         editDoctorButton.setFocusable(false);
         editDoctorButton.setOpaque(true);
         editDoctorButton.setPreferredSize(new java.awt.Dimension(185, 42));
+        editDoctorButton.addActionListener(this::editDoctorButtonActionPerformed);
         add(editDoctorButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 575, -1, -1));
 
         toggleDoctorStatusButton.setBackground(new java.awt.Color(85, 100, 155));
@@ -238,6 +287,7 @@ public class DoctorPanel extends javax.swing.JPanel {
         toggleDoctorStatusButton.setFocusable(false);
         toggleDoctorStatusButton.setOpaque(true);
         toggleDoctorStatusButton.setPreferredSize(new java.awt.Dimension(210, 42));
+        toggleDoctorStatusButton.addActionListener(this::toggleDoctorStatusButtonActionPerformed);
         add(toggleDoctorStatusButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 575, -1, -1));
 
         viewDoctorScheduleButton.setBackground(new java.awt.Color(85, 100, 155));
@@ -248,6 +298,7 @@ public class DoctorPanel extends javax.swing.JPanel {
         viewDoctorScheduleButton.setFocusable(false);
         viewDoctorScheduleButton.setOpaque(true);
         viewDoctorScheduleButton.setPreferredSize(new java.awt.Dimension(200, 42));
+        viewDoctorScheduleButton.addActionListener(this::viewDoctorScheduleButtonActionPerformed);
         add(viewDoctorScheduleButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(445, 575, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 
@@ -272,6 +323,133 @@ public class DoctorPanel extends javax.swing.JPanel {
         dialog.setVisible(true);
 
     }//GEN-LAST:event_addDoctorButtonActionPerformed
+
+    private void editDoctorButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editDoctorButtonActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = doctorsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a doctor to edit."
+            );
+            return;
+        }
+
+        int modelRow = doctorsTable.convertRowIndexToModel(selectedRow);
+
+        String doctorId = doctorsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        Model.Doctor doctor = doctorService.findDoctorById(doctorId);
+
+        if (doctor == null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Doctor not found."
+            );
+            return;
+        }
+
+        javax.swing.JDialog editDialog = new javax.swing.JDialog(
+                javax.swing.SwingUtilities.getWindowAncestor(this),
+                "Edit Doctor",
+                java.awt.Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        EditDoctorForm form = new EditDoctorForm();
+
+        form.setDialog(editDialog);
+        form.setDoctorPanel(this);
+        form.setSelectedDoctor(doctorId);
+
+        editDialog.setContentPane(form);
+        editDialog.pack();
+        editDialog.setResizable(false);
+        editDialog.setLocationRelativeTo(this);
+        editDialog.setVisible(true);
+    }//GEN-LAST:event_editDoctorButtonActionPerformed
+
+    private void toggleDoctorStatusButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_toggleDoctorStatusButtonActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = doctorsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a doctor first."
+            );
+            return;
+        }
+
+        int modelRow = doctorsTable.convertRowIndexToModel(selectedRow);
+
+        String doctorId = doctorsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        Model.Doctor doctor = doctorService.findDoctorById(doctorId);
+
+        if (doctor == null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Doctor not found."
+            );
+            return;
+        }
+
+        String action = doctor.isActive() ? "deactivate" : "activate";
+
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to " + action + " Dr. "
+                + doctor.getName() + "?",
+                "Confirm Doctor Status",
+                javax.swing.JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != javax.swing.JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        boolean success;
+
+        if (doctor.isActive()) {
+            success = doctorService.deactivateDoctor(doctorId);
+        } else {
+            success = doctorService.activateDoctor(doctorId);
+        }
+
+        if (success) {
+            loadDoctors();
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Doctor " + action + "d successfully!"
+            );
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Could not update doctor status."
+            );
+        }
+    }//GEN-LAST:event_toggleDoctorStatusButtonActionPerformed
+
+    private void viewDoctorScheduleButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewDoctorScheduleButtonActionPerformed
+        // TODO add your handling code here:
+        javax.swing.JDialog scheduleDialog = new javax.swing.JDialog(
+                javax.swing.SwingUtilities.getWindowAncestor(this),
+                "Doctor Schedule Management",
+                java.awt.Dialog.ModalityType.APPLICATION_MODAL
+        );
+
+        DoctorSchedulePanel schedulePanel = new DoctorSchedulePanel();
+
+        scheduleDialog.setContentPane(schedulePanel);
+        scheduleDialog.setSize(1000, 730);
+        scheduleDialog.setLocationRelativeTo(this);
+        scheduleDialog.setResizable(false);
+        scheduleDialog.setVisible(true);
+    }//GEN-LAST:event_viewDoctorScheduleButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -13,6 +13,11 @@ public class MainFrame extends javax.swing.JFrame {
     private PatientPanel patientPanel;
     private DepartmentPanel departmentPanel;
     private DoctorPanel doctorPanel;
+    private AppointmentPanel appointmentPanel;
+    private QueuePanel queuePanel;
+    private MedicalRecordPanel medicalRecordPanel;
+    private ConsultationPanel consultationPanel;
+    private CreatePrescriptionPanel createPrescriptionPanel;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -25,13 +30,17 @@ public class MainFrame extends javax.swing.JFrame {
         patientPanel = new PatientPanel();
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
+        appointmentPanel = new AppointmentPanel();
+        queuePanel = new QueuePanel();
+        medicalRecordPanel = new MedicalRecordPanel();
+        consultationPanel = new ConsultationPanel();
 
         patientsButton.addActionListener(e -> showPatientPanel());
         dashboardButton.addActionListener(e -> showDashboard());
         doctorsButton.addActionListener(e -> showDoctorPanel());
     }
 
-    private void showDashboard() {
+    public void showDashboard() {
 
         contentPanel.removeAll();
 
@@ -61,14 +70,84 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.revalidate();
         contentPanel.repaint();
     }
+
     private void showDoctorPanel() {
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(doctorPanel, java.awt.BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void showAppointmentPanel() {
+
+        contentPanel.removeAll();
+
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(appointmentPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void showQueuePanel() {
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(queuePanel, java.awt.BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void showMedicalRecordPanel() {
+
+        contentPanel.removeAll();
+
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(medicalRecordPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+    public void showConsultationPanel() {
+
     contentPanel.removeAll();
+
     contentPanel.setLayout(new java.awt.BorderLayout());
-    contentPanel.add(doctorPanel, java.awt.BorderLayout.CENTER);
+
+    contentPanel.add(
+            consultationPanel,
+            java.awt.BorderLayout.CENTER
+    );
+
     contentPanel.revalidate();
     contentPanel.repaint();
 }
+public void showCreatePrescriptionPanel(
+        Model.Patient patient,
+        Model.Doctor doctor,
+        ConsultationPanel consultation) {
 
+    createPrescriptionPanel =
+            new CreatePrescriptionPanel(
+                    patient,
+                    doctor,
+                    consultation
+            );
+
+    contentPanel.removeAll();
+
+    contentPanel.setLayout(new java.awt.BorderLayout());
+
+    contentPanel.add(
+            createPrescriptionPanel,
+            java.awt.BorderLayout.CENTER
+    );
+
+    contentPanel.revalidate();
+    contentPanel.repaint();
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -193,6 +272,7 @@ public class MainFrame extends javax.swing.JFrame {
         queueButton.setText("Queue");
         queueButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         queueButton.setFocusable(false);
+        queueButton.addActionListener(this::queueButtonActionPerformed);
         sidebarPanel.add(queueButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 330, -1, -1));
 
         medicalRecordsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -201,6 +281,7 @@ public class MainFrame extends javax.swing.JFrame {
         medicalRecordsButton.setText("Medical Records");
         medicalRecordsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         medicalRecordsButton.setFocusable(false);
+        medicalRecordsButton.addActionListener(this::medicalRecordsButtonActionPerformed);
         sidebarPanel.add(medicalRecordsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 374, -1, -1));
 
         departmentsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -368,7 +449,18 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void appointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentsButtonActionPerformed
         // TODO add your handling code here:
+        showAppointmentPanel();
     }//GEN-LAST:event_appointmentsButtonActionPerformed
+
+    private void queueButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_queueButtonActionPerformed
+        // TODO add your handling code here:
+        showQueuePanel();
+    }//GEN-LAST:event_queueButtonActionPerformed
+
+    private void medicalRecordsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_medicalRecordsButtonActionPerformed
+        // TODO add your handling code here:
+        showMedicalRecordPanel();
+    }//GEN-LAST:event_medicalRecordsButtonActionPerformed
 
     /**
      * @param args the command line arguments

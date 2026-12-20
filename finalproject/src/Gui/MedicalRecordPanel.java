@@ -466,8 +466,7 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
             return;
         }
 
-        String recordId
-                = recordsTable.getValueAt(selectedRow, 0).toString();
+        String recordId = recordsTable.getValueAt(selectedRow, 0).toString();
 
         Model.MedicalRecord record
                 = medicalRecordService.findRecordById(recordId);
@@ -482,6 +481,12 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
             return;
         }
 
+        javax.swing.JTextField symptomsField
+                = new javax.swing.JTextField(record.getSymptoms(), 20);
+
+        javax.swing.JTextField vitalSignsField
+                = new javax.swing.JTextField(record.getVitalSigns(), 20);
+
         javax.swing.JTextField diagnosisField
                 = new javax.swing.JTextField(record.getDiagnosis(), 20);
 
@@ -492,8 +497,14 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
         notesArea.setWrapStyleWord(true);
 
         javax.swing.JPanel form = new javax.swing.JPanel(
-                new java.awt.GridLayout(0, 1, 5, 5)
+                new java.awt.GridLayout(0, 2, 8, 8)
         );
+
+        form.add(new javax.swing.JLabel("Symptoms:"));
+        form.add(symptomsField);
+
+        form.add(new javax.swing.JLabel("Vital Signs:"));
+        form.add(vitalSignsField);
 
         form.add(new javax.swing.JLabel("Diagnosis:"));
         form.add(diagnosisField);
@@ -513,19 +524,23 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
             return;
         }
 
+        String symptoms = symptomsField.getText().trim();
+        String vitalSigns = vitalSignsField.getText().trim();
         String diagnosis = diagnosisField.getText().trim();
         String notes = notesArea.getText().trim();
 
-        if (diagnosis.isEmpty()) {
+        if (symptoms.isEmpty() || diagnosis.isEmpty()) {
             javax.swing.JOptionPane.showMessageDialog(
                     this,
-                    "Diagnosis cannot be empty.",
+                    "Symptoms and Diagnosis are required.",
                     "Validation Error",
                     javax.swing.JOptionPane.WARNING_MESSAGE
             );
             return;
         }
 
+        record.setSymptoms(symptoms);
+        record.setVitalSigns(vitalSigns);
         record.setDiagnosis(diagnosis);
         record.setNotes(notes);
 
@@ -549,6 +564,7 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
                     javax.swing.JOptionPane.ERROR_MESSAGE
             );
         }
+
     }//GEN-LAST:event_editButtonActionPerformed
 
 

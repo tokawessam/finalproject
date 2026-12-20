@@ -13,6 +13,9 @@ public class AppointmentPanel extends javax.swing.JPanel {
     private Service.AppointmentService appointmentService
             = new Service.AppointmentService();
 
+    private Service.QueueService queueService
+            = new Service.QueueService();
+
     private Service.PatientService patientService
             = new Service.PatientService();
 
@@ -473,6 +476,27 @@ public class AppointmentPanel extends javax.swing.JPanel {
         }
 
         if (appointmentService.checkInAppointment(appointmentId)) {
+            String token = queueService.generateNextToken();
+
+            Model.QueueEntry queueEntry = new Model.QueueEntry(
+                    token,
+                    appointment.getPatient(),
+                    appointment.getDoctor(),
+                    Model.Priority.NORMAL
+            );
+
+            boolean addedToQueue = queueService.addToQueue(queueEntry);
+
+            if (!addedToQueue) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Appointment checked in, but the patient could not be added to the queue.",
+                        "Queue Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE
+                );
+                loadAppointments();
+                return;
+            }
 
             javax.swing.JOptionPane.showMessageDialog(
                     this,

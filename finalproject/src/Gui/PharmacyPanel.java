@@ -1,0 +1,445 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package Gui;
+
+import javax.swing.JOptionPane;
+
+/**
+ *
+ * @author moham
+ */
+public class PharmacyPanel extends javax.swing.JPanel {
+
+    private Service.PharmacyService pharmacyService
+            = new Service.PharmacyService();
+
+    /**
+     * Creates new form PharmacyPanel
+     */
+    public PharmacyPanel() {
+        initComponents();
+
+        setupMedicationTable();
+        loadMedications();
+
+        searchField.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
+
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                searchMedications();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                searchMedications();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                searchMedications();
+            }
+        });
+    }
+
+    private void setupMedicationTable() {
+
+        javax.swing.table.DefaultTableModel model
+                = new javax.swing.table.DefaultTableModel(
+                        new Object[][]{},
+                        new String[]{
+                            "Medication ID",
+                            "Medication Name",
+                            "Description",
+                            "Price (EGP)",
+                            "Quantity",
+                            "Reorder Level",
+                            "Stock Status"
+                        }
+                ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        medicationsTable.setModel(model);
+    }
+
+    private void loadMedications() {
+
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) medicationsTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Model.Medication medication
+                : pharmacyService.getAllMedications()) {
+
+            model.addRow(new Object[]{
+                medication.getMedicationId(),
+                medication.getName(),
+                medication.getDescription(),
+                medication.getPrice(),
+                medication.getQuantity(),
+                medication.getReorderLevel(),
+                medication.isLowStock() ? "Low Stock" : "Available"
+            });
+        }
+    }
+
+    private void searchMedications() {
+
+        String search = searchField.getText()
+                .trim().toLowerCase();
+
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) medicationsTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Model.Medication medication
+                : pharmacyService.getAllMedications()) {
+
+            if (medication.getMedicationId().toLowerCase().contains(search)
+                    || medication.getName().toLowerCase().contains(search)
+                    || medication.getDescription().toLowerCase().contains(search)) {
+
+                model.addRow(new Object[]{
+                    medication.getMedicationId(),
+                    medication.getName(),
+                    medication.getDescription(),
+                    medication.getPrice(),
+                    medication.getQuantity(),
+                    medication.getReorderLevel(),
+                    medication.isLowStock() ? "Low Stock" : "Available"
+                });
+            }
+        }
+    }
+
+    private void editMedication() {
+
+        int selectedRow = medicationsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(
+                    this, "Please select a medication first.");
+            return;
+        }
+
+        int modelRow = medicationsTable.convertRowIndexToModel(selectedRow);
+
+        String medicationId = medicationsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        Model.Medication medication
+                = pharmacyService.findMedicationById(medicationId);
+
+        if (medication == null) {
+            JOptionPane.showMessageDialog(
+                    this, "Medication not found.");
+            return;
+        }
+
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof MainFrame) {
+            ((MainFrame) window).showEditMedicationForm(medication);
+        }
+    }
+
+    public void refreshInventory() {
+        loadMedications();
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        titleLabel = new javax.swing.JLabel();
+        subtitleLabel = new javax.swing.JLabel();
+        tableTitleLabel = new javax.swing.JLabel();
+        searchLabel = new javax.swing.JLabel();
+        searchField = new javax.swing.JTextField();
+        addMedicationButton = new javax.swing.JToggleButton();
+        editMedicationButton = new javax.swing.JToggleButton();
+        restockButton = new javax.swing.JToggleButton();
+        backButton = new javax.swing.JToggleButton();
+        dispenseButton = new javax.swing.JToggleButton();
+        refreshButton = new javax.swing.JToggleButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        medicationsTable = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(245, 248, 252));
+        setPreferredSize(new java.awt.Dimension(970, 628));
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        titleLabel.setFont(new java.awt.Font("Arial", 1, 26)); // NOI18N
+        titleLabel.setForeground(new java.awt.Color(35, 55, 85));
+        titleLabel.setText("Pharmacy Management ");
+        titleLabel.setPreferredSize(new java.awt.Dimension(500, 40));
+        add(titleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, -1, -1));
+
+        subtitleLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        subtitleLabel.setForeground(new java.awt.Color(110, 120, 135));
+        subtitleLabel.setText("Manage medication inventory and dispensing ");
+        subtitleLabel.setPreferredSize(new java.awt.Dimension(600, 25));
+        add(subtitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 62, -1, -1));
+
+        tableTitleLabel.setFont(new java.awt.Font("Arial", 1, 17)); // NOI18N
+        tableTitleLabel.setForeground(new java.awt.Color(35, 55, 85));
+        tableTitleLabel.setText("Medication Inventory ");
+        tableTitleLabel.setPreferredSize(new java.awt.Dimension(400, 30));
+        add(tableTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 225, -1, -1));
+
+        searchLabel.setFont(new java.awt.Font("Arial", 0, 13)); // NOI18N
+        searchLabel.setForeground(new java.awt.Color(60, 70, 85));
+        searchLabel.setText("Search Medication: ");
+        searchLabel.setPreferredSize(new java.awt.Dimension(130, 30));
+        add(searchLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 115, -1, -1));
+
+        searchField.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        searchField.setPreferredSize(new java.awt.Dimension(260, 32));
+        add(searchField, new org.netbeans.lib.awtextra.AbsoluteConstraints(165, 115, -1, -1));
+
+        addMedicationButton.setBackground(new java.awt.Color(22, 140, 120));
+        addMedicationButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        addMedicationButton.setForeground(new java.awt.Color(255, 255, 255));
+        addMedicationButton.setText("Add Medication ");
+        addMedicationButton.setBorderPainted(false);
+        addMedicationButton.setFocusable(false);
+        addMedicationButton.setOpaque(true);
+        addMedicationButton.setPreferredSize(new java.awt.Dimension(145, 38));
+        addMedicationButton.addActionListener(this::addMedicationButtonActionPerformed);
+        add(addMedicationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 165, -1, -1));
+
+        editMedicationButton.setBackground(new java.awt.Color(52, 120, 185));
+        editMedicationButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        editMedicationButton.setForeground(new java.awt.Color(255, 255, 255));
+        editMedicationButton.setText("Edit Medication ");
+        editMedicationButton.setBorderPainted(false);
+        editMedicationButton.setFocusable(false);
+        editMedicationButton.setOpaque(true);
+        editMedicationButton.setPreferredSize(new java.awt.Dimension(145, 38));
+        editMedicationButton.addActionListener(this::editMedicationButtonActionPerformed);
+        add(editMedicationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(185, 165, -1, -1));
+
+        restockButton.setBackground(new java.awt.Color(33, 140, 131));
+        restockButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        restockButton.setForeground(new java.awt.Color(255, 255, 255));
+        restockButton.setText("Restock");
+        restockButton.setBorderPainted(false);
+        restockButton.setFocusable(false);
+        restockButton.setOpaque(true);
+        restockButton.setPreferredSize(new java.awt.Dimension(120, 38));
+        restockButton.addActionListener(this::restockButtonActionPerformed);
+        add(restockButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 165, -1, -1));
+
+        backButton.setBackground(new java.awt.Color(83, 100, 119));
+        backButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        backButton.setForeground(new java.awt.Color(255, 255, 255));
+        backButton.setText("Back");
+        backButton.setBorderPainted(false);
+        backButton.setFocusable(false);
+        backButton.setOpaque(true);
+        backButton.setPreferredSize(new java.awt.Dimension(130, 35));
+        backButton.addActionListener(this::backButtonActionPerformed);
+        add(backButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(810, 570, -1, -1));
+
+        dispenseButton.setBackground(new java.awt.Color(214, 154, 53));
+        dispenseButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        dispenseButton.setForeground(new java.awt.Color(255, 255, 255));
+        dispenseButton.setText("Dispense Medication ");
+        dispenseButton.setBorderPainted(false);
+        dispenseButton.setFocusable(false);
+        dispenseButton.setOpaque(true);
+        dispenseButton.setPreferredSize(new java.awt.Dimension(165, 38));
+        dispenseButton.addActionListener(this::dispenseButtonActionPerformed);
+        add(dispenseButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 165, -1, -1));
+
+        refreshButton.setBackground(new java.awt.Color(83, 100, 119));
+        refreshButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        refreshButton.setForeground(new java.awt.Color(255, 255, 255));
+        refreshButton.setText("Refresh");
+        refreshButton.setBorderPainted(false);
+        refreshButton.setFocusable(false);
+        refreshButton.setOpaque(true);
+        refreshButton.setPreferredSize(new java.awt.Dimension(110, 38));
+        refreshButton.addActionListener(this::refreshButtonActionPerformed);
+        add(refreshButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(650, 165, -1, -1));
+
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(910, 280));
+
+        medicationsTable.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        medicationsTable.setForeground(new java.awt.Color(45, 55, 70));
+        medicationsTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "Medication ID", "Medication Name", "Description", "Price (EGP)", "Quantity", "Reorder Level", " Stock Status"
+            }
+        ));
+        medicationsTable.setGridColor(new java.awt.Color(230, 235, 242));
+        medicationsTable.setRowHeight(30);
+        medicationsTable.setSelectionBackground(new java.awt.Color(215, 230, 248));
+        medicationsTable.setSelectionForeground(new java.awt.Color(35, 55, 85));
+        medicationsTable.setShowHorizontalLines(true);
+        medicationsTable.setShowVerticalLines(true);
+        jScrollPane1.setViewportView(medicationsTable);
+
+        add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 265, -1, -1));
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
+        // TODO add your handling code here:
+
+        loadMedications();
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Medication inventory refreshed successfully!"
+        );
+    }//GEN-LAST:event_refreshButtonActionPerformed
+
+    private void addMedicationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addMedicationButtonActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof MainFrame) {
+            ((MainFrame) window).showAddMedicationForm();
+        }
+    }//GEN-LAST:event_addMedicationButtonActionPerformed
+
+    private void editMedicationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_editMedicationButtonActionPerformed
+        // TODO add your handling code here:
+        editMedication();
+    }//GEN-LAST:event_editMedicationButtonActionPerformed
+
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof MainFrame) {
+            ((MainFrame) window).showDashboard();
+        }
+    }//GEN-LAST:event_backButtonActionPerformed
+
+    private void restockButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_restockButtonActionPerformed
+        // TODO add your handling code here:
+        int selectedRow = medicationsTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select a medication first.");
+            return;
+        }
+
+        int modelRow = medicationsTable.convertRowIndexToModel(selectedRow);
+
+        String medicationId = medicationsTable.getModel()
+                .getValueAt(modelRow, 0).toString();
+
+        String input = JOptionPane.showInputDialog(this,
+                "Enter the quantity to add:");
+
+        if (input == null) {
+            return;
+        }
+
+        try {
+            int quantity = Integer.parseInt(input);
+
+            if (quantity <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Quantity must be greater than zero.");
+                return;
+            }
+
+            boolean success = pharmacyService.addStock(
+                    medicationId, quantity);
+
+            if (success) {
+                loadMedications();
+
+                JOptionPane.showMessageDialog(this,
+                        "Stock updated successfully!");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Unable to update medication stock.");
+            }
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid whole number.");
+        }
+
+
+    }//GEN-LAST:event_restockButtonActionPerformed
+
+    private void dispenseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dispenseButtonActionPerformed
+        // TODO add your handling code here:
+        String prescriptionId = JOptionPane.showInputDialog(this,
+                "Enter the Prescription ID:");
+
+        if (prescriptionId == null) {
+            return;
+        }
+
+        prescriptionId = prescriptionId.trim();
+
+        if (prescriptionId.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a Prescription ID.");
+            return;
+        }
+
+        boolean success = pharmacyService.dispensePrescription(
+                prescriptionId);
+
+        if (success) {
+            loadMedications();
+
+            JOptionPane.showMessageDialog(this,
+                    "Medication dispensed successfully!");
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Unable to dispense prescription.\n\n"
+                    + "Please check that:\n"
+                    + "- The Prescription ID exists.\n"
+                    + "- The prescription has not already been dispensed.\n"
+                    + "- Sufficient medication stock is available.");
+        }
+    }//GEN-LAST:event_dispenseButtonActionPerformed
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JToggleButton addMedicationButton;
+    private javax.swing.JToggleButton backButton;
+    private javax.swing.JToggleButton dispenseButton;
+    private javax.swing.JToggleButton editMedicationButton;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable medicationsTable;
+    private javax.swing.JToggleButton refreshButton;
+    private javax.swing.JToggleButton restockButton;
+    private javax.swing.JTextField searchField;
+    private javax.swing.JLabel searchLabel;
+    private javax.swing.JLabel subtitleLabel;
+    private javax.swing.JLabel tableTitleLabel;
+    private javax.swing.JLabel titleLabel;
+    // End of variables declaration//GEN-END:variables
+}

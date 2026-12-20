@@ -10,6 +10,7 @@ package Gui;
  */
 public class MainFrame extends javax.swing.JFrame {
 
+    private Model.User loggedInUser;
     private PatientPanel patientPanel;
     private DepartmentPanel departmentPanel;
     private DoctorPanel doctorPanel;
@@ -41,7 +42,16 @@ public class MainFrame extends javax.swing.JFrame {
     /**
      * Creates new form MainFrame
      */
-    public MainFrame() {
+    public MainFrame(Model.User user) {
+
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "A logged-in user is required."
+            );
+        }
+
+        this.loggedInUser = user;
+
         initComponents();
 
         patientPanel = new PatientPanel();
@@ -55,9 +65,17 @@ public class MainFrame extends javax.swing.JFrame {
         billingPanel = new BillingPanel();
         reportsPanel = new ReportsPanel();
 
+        userLabel.setText(
+                loggedInUser.getFullName()
+                + " | "
+                + loggedInUser.getRole()
+        );
+
         patientsButton.addActionListener(e -> showPatientPanel());
         dashboardButton.addActionListener(e -> showDashboard());
         doctorsButton.addActionListener(e -> showDoctorPanel());
+
+        configureRoleNavigation();
 
         showDashboard();
     }
@@ -262,6 +280,58 @@ public class MainFrame extends javax.swing.JFrame {
 
         contentPanel.revalidate();
         contentPanel.repaint();
+    }
+
+    private void configureRoleNavigation() {
+
+        String role = loggedInUser.getRole();
+
+        // Hide all role-specific buttons first
+        patientsButton.setVisible(false);
+        doctorsButton.setVisible(false);
+        departmentsButton.setVisible(false);
+        appointmentsButton.setVisible(false);
+        queueButton.setVisible(false);
+        medicalRecordsButton.setVisible(false);
+        consultationButton.setVisible(false);
+        pharmacyButton.setVisible(false);
+        billingButton.setVisible(false);
+        reportsButton.setVisible(false);
+
+        // Show buttons according to the logged-in user's role
+        switch (role) {
+
+            case "ADMIN":
+                doctorsButton.setVisible(true);
+                departmentsButton.setVisible(true);
+                reportsButton.setVisible(true);
+                break;
+
+            case "RECEPTIONIST":
+                patientsButton.setVisible(true);
+                appointmentsButton.setVisible(true);
+                queueButton.setVisible(true);
+                break;
+
+            case "DOCTOR":
+                appointmentsButton.setVisible(true);
+                medicalRecordsButton.setVisible(true);
+                consultationButton.setVisible(true);
+                break;
+
+            case "PHARMACIST":
+                pharmacyButton.setVisible(true);
+                break;
+
+            case "ACCOUNTANT":
+                billingButton.setVisible(true);
+                reportsButton.setVisible(true);
+                break;
+        }
+
+        // These are always available
+        dashboardButton.setVisible(true);
+        logoutButton.setVisible(true);
     }
 
     /**
@@ -655,7 +725,7 @@ public class MainFrame extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

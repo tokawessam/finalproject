@@ -8,9 +8,7 @@ package Model;
  *
  * @author lenovo
  */
-
-
-public class Medication implements java.io.Serializable{
+public class Medication implements java.io.Serializable {
 
     private String medicationId;
     private String name;
@@ -21,8 +19,8 @@ public class Medication implements java.io.Serializable{
     private static final long serialVersionUID = 1L;
 
     public Medication(String medicationId, String name,
-                      String description, double price,
-                      int quantity, int reorderLevel) {
+            String description, double price,
+            int quantity, int reorderLevel) {
 
         this.medicationId = medicationId;
         this.name = name;
@@ -75,5 +73,35 @@ public class Medication implements java.io.Serializable{
         if (amount > 0) {
             quantity += amount;
         }
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public void setQuantity(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException(
+                    "Quantity cannot be negative."
+            );
+        }
+        this.quantity = quantity;
+    }
+
+    public void setReorderLevel(int reorderLevel) {
+        if (reorderLevel < 0) {
+            throw new IllegalArgumentException(
+                    "Reorder level cannot be negative."
+            );
+        }
+        this.reorderLevel = reorderLevel;
     }
 }

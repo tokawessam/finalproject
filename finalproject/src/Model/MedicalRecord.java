@@ -8,10 +8,9 @@ package Model;
  *
  * @author lenovo
  */
-
 import java.time.LocalDateTime;
 
-public class MedicalRecord implements java.io.Serializable{
+public class MedicalRecord implements java.io.Serializable {
 
     private String recordId;
     private Patient patient;
@@ -24,9 +23,9 @@ public class MedicalRecord implements java.io.Serializable{
     private static final long serialVersionUID = 1L;
 
     public MedicalRecord(String recordId, Patient patient,
-                         Doctor doctor, String symptoms,
-                         String vitalSigns, String diagnosis,
-                         String notes) {
+            Doctor doctor, String symptoms,
+            String vitalSigns, String diagnosis,
+            String notes) {
 
         this.recordId = recordId;
         this.patient = patient;
@@ -68,6 +67,14 @@ public class MedicalRecord implements java.io.Serializable{
 
     public LocalDateTime getRecordDate() {
         return recordDate;
+    }
+
+    public void setSymptoms(String symptoms) {
+        this.symptoms = symptoms;
+    }
+
+    public void setVitalSigns(String vitalSigns) {
+        this.vitalSigns = vitalSigns;
     }
 
     public void setDiagnosis(String diagnosis) {

@@ -10,11 +10,132 @@ package Gui;
  */
 public class EditDoctorForm extends javax.swing.JPanel {
 
+    private javax.swing.JDialog dialog;
+
+    private DoctorPanel doctorPanel;
+
+    private Service.DoctorService doctorService
+            = new Service.DoctorService();
+
+    private Service.DepartmentService departmentService
+            = new Service.DepartmentService();
+
+    private Model.Doctor selectedDoctor;
+
     /**
      * Creates new form EditDoctorForm
      */
     public EditDoctorForm() {
         initComponents();
+
+        loadDoctorsIntoComboBox();
+        loadDepartmentsIntoComboBox();
+
+        editDoctorComboBox.addActionListener(
+                e -> loadSelectedDoctor()
+        );
+
+        loadSelectedDoctor();
+    }
+
+    public void setDialog(javax.swing.JDialog dialog) {
+        this.dialog = dialog;
+    }
+
+    public void setDoctorPanel(DoctorPanel doctorPanel) {
+        this.doctorPanel = doctorPanel;
+    }
+
+    public void setSelectedDoctor(String doctorId) {
+        for (int i = 0; i < editDoctorComboBox.getItemCount(); i++) {
+
+            String item = editDoctorComboBox.getItemAt(i);
+
+            if (item.startsWith(doctorId + " - ")) {
+                editDoctorComboBox.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void loadDoctorsIntoComboBox() {
+        editDoctorComboBox.removeAllItems();
+
+        for (Model.Doctor doctor : doctorService.getAllDoctors()) {
+            editDoctorComboBox.addItem(
+                    doctor.getId() + " - " + doctor.getName()
+            );
+        }
+    }
+
+    private void loadDepartmentsIntoComboBox() {
+        editDoctorDepartmentComboBox.removeAllItems();
+
+        for (Model.Department department : departmentService.getAllDepartments()) {
+            if (department.isActive()) {
+                editDoctorDepartmentComboBox.addItem(
+                        department.getDepartmentId() + " - "
+                        + department.getDepartmentName()
+                );
+            }
+        }
+    }
+
+    private void loadSelectedDoctor() {
+
+        String selected
+                = (String) editDoctorComboBox.getSelectedItem();
+
+        if (selected == null) {
+            selectedDoctor = null;
+            return;
+        }
+
+        String doctorId = selected.split(" - ", 2)[0];
+
+        selectedDoctor = doctorService.findDoctorById(doctorId);
+
+        if (selectedDoctor == null) {
+            return;
+        }
+
+        editDoctorNameField.setText(selectedDoctor.getName());
+
+        editDoctorPhoneField.setText(selectedDoctor.getPhone());
+
+        editDoctorAddressField.setText(selectedDoctor.getAddress());
+
+        editDoctorSpecialtyField.setText(selectedDoctor.getSpecialty());
+
+        editConsultationFeeField.setText(
+                String.valueOf(selectedDoctor.getConsultationFee())
+        );
+
+        editAppointmentDurationField.setText(
+                String.valueOf(selectedDoctor.getAppointmentDuration())
+        );
+
+        String departmentId = selectedDoctor.getDepartmentId();
+
+        if (departmentId != null) {
+
+            Model.Department department
+                    = departmentService.findDepartmentById(departmentId);
+
+            if (department != null && department.isActive()) {
+
+                editDoctorDepartmentComboBox.setSelectedItem(
+                        department.getDepartmentId() + " - "
+                        + department.getDepartmentName()
+                );
+
+            } else {
+                editDoctorDepartmentComboBox.setSelectedIndex(-1);
+            }
+
+        } else {
+            editDoctorDepartmentComboBox.setSelectedIndex(-1);
+        }
     }
 
     /**
@@ -26,19 +147,254 @@ public class EditDoctorForm extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        editDoctorTitleLabel = new javax.swing.JLabel();
+        selectDoctorLabel = new javax.swing.JLabel();
+        editDoctorComboBox = new javax.swing.JComboBox<>();
+        editDoctorNameLabel = new javax.swing.JLabel();
+        editDoctorNameField = new javax.swing.JTextField();
+        editDoctorPhoneLabel = new javax.swing.JLabel();
+        editDoctorPhoneField = new javax.swing.JTextField();
+        editDoctorAddressLabel = new javax.swing.JLabel();
+        editDoctorAddressField = new javax.swing.JTextField();
+        editDoctorSpecialtyLabel = new javax.swing.JLabel();
+        editDoctorSpecialtyField = new javax.swing.JTextField();
+        editDoctorDepartmentLabel1 = new javax.swing.JLabel();
+        editDoctorDepartmentComboBox = new javax.swing.JComboBox<>();
+        editConsultationFeeLabel = new javax.swing.JLabel();
+        editConsultationFeeField = new javax.swing.JTextField();
+        editAppointmentDurationLabel = new javax.swing.JLabel();
+        editAppointmentDurationField = new javax.swing.JTextField();
+        saveDoctorChangesButton = new javax.swing.JButton();
+        cancelEditDoctorButton = new javax.swing.JButton();
+
+        setBackground(new java.awt.Color(245, 248, 252));
+        setPreferredSize(new java.awt.Dimension(500, 610));
+        setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        editDoctorTitleLabel.setBackground(new java.awt.Color(245, 248, 252));
+        editDoctorTitleLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
+        editDoctorTitleLabel.setForeground(new java.awt.Color(25, 55, 85));
+        editDoctorTitleLabel.setText("\tEdit Doctor Details");
+        editDoctorTitleLabel.setPreferredSize(new java.awt.Dimension(450, 40));
+        add(editDoctorTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 20, -1, -1));
+
+        selectDoctorLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        selectDoctorLabel.setForeground(new java.awt.Color(65, 80, 100));
+        selectDoctorLabel.setText("\tSelect Doctor");
+        selectDoctorLabel.setPreferredSize(new java.awt.Dimension(450, 22));
+        add(selectDoctorLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 75, -1, -1));
+
+        editDoctorComboBox.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorComboBox.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorComboBox.setPreferredSize(new java.awt.Dimension(450, 38));
+        add(editDoctorComboBox, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 100, -1, -1));
+
+        editDoctorNameLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editDoctorNameLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editDoctorNameLabel.setText("\tFull Name");
+        editDoctorNameLabel.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editDoctorNameLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 155, -1, -1));
+
+        editDoctorNameField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorNameField.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorNameField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editDoctorNameField.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editDoctorNameField, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 180, -1, -1));
+
+        editDoctorPhoneLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editDoctorPhoneLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editDoctorPhoneLabel.setText("Phone Number");
+        editDoctorPhoneLabel.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editDoctorPhoneLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 155, -1, -1));
+
+        editDoctorPhoneField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorPhoneField.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorPhoneField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editDoctorPhoneField.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editDoctorPhoneField, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 180, -1, -1));
+
+        editDoctorAddressLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editDoctorAddressLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editDoctorAddressLabel.setText("Address");
+        editDoctorAddressLabel.setPreferredSize(new java.awt.Dimension(450, 22));
+        add(editDoctorAddressLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 235, -1, -1));
+
+        editDoctorAddressField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorAddressField.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorAddressField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editDoctorAddressField.setPreferredSize(new java.awt.Dimension(450, 38));
+        add(editDoctorAddressField, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 260, -1, -1));
+
+        editDoctorSpecialtyLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editDoctorSpecialtyLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editDoctorSpecialtyLabel.setText("Specialty");
+        editDoctorSpecialtyLabel.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editDoctorSpecialtyLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 315, -1, -1));
+
+        editDoctorSpecialtyField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorSpecialtyField.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorSpecialtyField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editDoctorSpecialtyField.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editDoctorSpecialtyField, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 340, -1, -1));
+
+        editDoctorDepartmentLabel1.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editDoctorDepartmentLabel1.setForeground(new java.awt.Color(65, 80, 100));
+        editDoctorDepartmentLabel1.setText("Department");
+        editDoctorDepartmentLabel1.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editDoctorDepartmentLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 315, -1, -1));
+
+        editDoctorDepartmentComboBox.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editDoctorDepartmentComboBox.setForeground(new java.awt.Color(45, 55, 65));
+        editDoctorDepartmentComboBox.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editDoctorDepartmentComboBox, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 340, -1, -1));
+
+        editConsultationFeeLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editConsultationFeeLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editConsultationFeeLabel.setText("\tConsultation Fee");
+        editConsultationFeeLabel.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editConsultationFeeLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 395, -1, -1));
+
+        editConsultationFeeField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editConsultationFeeField.setForeground(new java.awt.Color(45, 55, 65));
+        editConsultationFeeField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editConsultationFeeField.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editConsultationFeeField, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 420, -1, -1));
+
+        editAppointmentDurationLabel.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
+        editAppointmentDurationLabel.setForeground(new java.awt.Color(65, 80, 100));
+        editAppointmentDurationLabel.setText("\tAppointment Duration (min)");
+        editAppointmentDurationLabel.setPreferredSize(new java.awt.Dimension(215, 22));
+        add(editAppointmentDurationLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 395, -1, -1));
+
+        editAppointmentDurationField.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        editAppointmentDurationField.setForeground(new java.awt.Color(45, 55, 65));
+        editAppointmentDurationField.setText("30");
+        editAppointmentDurationField.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(210, 220, 230)));
+        editAppointmentDurationField.setPreferredSize(new java.awt.Dimension(215, 38));
+        add(editAppointmentDurationField, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 420, -1, -1));
+
+        saveDoctorChangesButton.setBackground(new java.awt.Color(25, 55, 85));
+        saveDoctorChangesButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        saveDoctorChangesButton.setForeground(new java.awt.Color(255, 255, 255));
+        saveDoctorChangesButton.setText("\tSave Changes");
+        saveDoctorChangesButton.setBorder(null);
+        saveDoctorChangesButton.setFocusable(false);
+        saveDoctorChangesButton.setPreferredSize(new java.awt.Dimension(215, 42));
+        saveDoctorChangesButton.addActionListener(this::saveDoctorChangesButtonActionPerformed);
+        add(saveDoctorChangesButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 535, -1, -1));
+
+        cancelEditDoctorButton.setBackground(new java.awt.Color(85, 100, 115));
+        cancelEditDoctorButton.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        cancelEditDoctorButton.setForeground(new java.awt.Color(255, 255, 255));
+        cancelEditDoctorButton.setText("Cancel");
+        cancelEditDoctorButton.setBorder(null);
+        cancelEditDoctorButton.setFocusable(false);
+        cancelEditDoctorButton.setPreferredSize(new java.awt.Dimension(215, 42));
+        cancelEditDoctorButton.addActionListener(this::cancelEditDoctorButtonActionPerformed);
+        add(cancelEditDoctorButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 535, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void saveDoctorChangesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveDoctorChangesButtonActionPerformed
+        // TODO add your handling code here:
+        if (selectedDoctor == null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please select a doctor."
+            );
+            return;
+        }
+
+        String name = editDoctorNameField.getText().trim();
+        String phone = editDoctorPhoneField.getText().trim();
+        String address = editDoctorAddressField.getText().trim();
+        String specialty = editDoctorSpecialtyField.getText().trim();
+
+        String feeText = editConsultationFeeField.getText().trim();
+        String durationText = editAppointmentDurationField.getText().trim();
+
+        String selectedDepartment
+                = (String) editDoctorDepartmentComboBox.getSelectedItem();
+
+        if (name.isEmpty() || phone.isEmpty()
+                || address.isEmpty() || specialty.isEmpty()
+                || feeText.isEmpty() || durationText.isEmpty()
+                || selectedDepartment == null) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Please complete all fields."
+            );
+            return;
+        }
+
+        try {
+            double fee = Double.parseDouble(feeText);
+            int duration = Integer.parseInt(durationText);
+
+            if (!Double.isFinite(fee) || fee < 0 || duration <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Enter a valid fee and appointment duration."
+                );
+                return;
+            }
+
+            String departmentId = selectedDepartment.split(" - ", 2)[0];
+
+            selectedDoctor.setName(name);
+            selectedDoctor.setPhone(phone);
+            selectedDoctor.setAddress(address);
+            selectedDoctor.setSpecialty(specialty);
+            selectedDoctor.setConsultationFee(fee);
+            selectedDoctor.setAppointmentDuration(duration);
+            selectedDoctor.setDepartmentId(departmentId);
+
+            if (doctorService.updateDoctor(selectedDoctor)) {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Doctor updated successfully!"
+                );
+
+                doctorPanel.loadDoctors();
+                dialog.dispose();
+
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Could not update the doctor."
+                );
+            }
+
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Fee and duration must be valid numbers."
+            );
+        }
+    }//GEN-LAST:event_saveDoctorChangesButtonActionPerformed
+
+    private void cancelEditDoctorButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelEditDoctorButtonActionPerformed
+        // TODO add your handling code here:
+        if (dialog != null) {
+            dialog.dispose();
+        }
+    }//GEN-LAST:event_cancelEditDoctorButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton cancelEditDoctorButton;
+    private javax.swing.JTextField editAppointmentDurationField;
+    private javax.swing.JLabel editAppointmentDurationLabel;
+    private javax.swing.JTextField editConsultationFeeField;
+    private javax.swing.JLabel editConsultationFeeLabel;
+    private javax.swing.JTextField editDoctorAddressField;
+    private javax.swing.JLabel editDoctorAddressLabel;
+    private javax.swing.JComboBox<String> editDoctorComboBox;
+    private javax.swing.JComboBox<String> editDoctorDepartmentComboBox;
+    private javax.swing.JLabel editDoctorDepartmentLabel1;
+    private javax.swing.JTextField editDoctorNameField;
+    private javax.swing.JLabel editDoctorNameLabel;
+    private javax.swing.JTextField editDoctorPhoneField;
+    private javax.swing.JLabel editDoctorPhoneLabel;
+    private javax.swing.JTextField editDoctorSpecialtyField;
+    private javax.swing.JLabel editDoctorSpecialtyLabel;
+    private javax.swing.JLabel editDoctorTitleLabel;
+    private javax.swing.JButton saveDoctorChangesButton;
+    private javax.swing.JLabel selectDoctorLabel;
     // End of variables declaration//GEN-END:variables
 }

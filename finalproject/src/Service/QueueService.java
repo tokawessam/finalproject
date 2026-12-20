@@ -8,9 +8,9 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.QueueEntry;
 import Model.Priority;
+import Model.QueueStatus;
 import Repository.FileRepository;
 import Patterns.QueueObserver;
 
@@ -21,41 +21,55 @@ import java.util.List;
 public class QueueService {
 
     private FileRepository<QueueEntry> repository;
-
-    // Observer Pattern
     private List<QueueObserver> observers = new ArrayList<>();
 
     public QueueService() {
         repository = new FileRepository<>("queue.dat");
     }
 
-    // Add Observer
     public void addObserver(QueueObserver observer) {
         if (observer != null && !observers.contains(observer)) {
             observers.add(observer);
         }
     }
 
-    // Remove Observer
     public void removeObserver(QueueObserver observer) {
         observers.remove(observer);
     }
 
-    // Notify Observers when a patient is added
     private void notifyPatientAdded(QueueEntry entry) {
         for (QueueObserver observer : observers) {
             observer.onPatientAdded(entry);
         }
     }
 
-    // Notify Observers when a patient is called
     private void notifyPatientCalled(QueueEntry entry) {
         for (QueueObserver observer : observers) {
             observer.onPatientCalled(entry);
         }
     }
 
-    // Add Patient to Queue
+    public String generateNextToken() {
+
+        int highestNumber = 0;
+
+        for (QueueEntry entry : repository.findAll()) {
+
+            String token = entry.getToken();
+
+            if (token != null && token.matches("Q\\d+")) {
+
+                int number = Integer.parseInt(token.substring(1));
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            }
+        }
+
+        return String.format("Q%03d", highestNumber + 1);
+    }
+
     public boolean addToQueue(QueueEntry entry) {
 
         if (entry == null || entry.getToken() == null) {
@@ -73,25 +87,21 @@ public class QueueService {
         }
 
         repository.add(entry);
-
-        // Observer notification
         notifyPatientAdded(entry);
 
         return true;
     }
 
-    // Get All Queue Entries
     public List<QueueEntry> getAllEntries() {
         return repository.findAll();
     }
 
-    // Get Waiting Patients
     public List<QueueEntry> getWaitingPatients() {
 
         List<QueueEntry> waiting = new ArrayList<>();
 
         for (QueueEntry entry : repository.findAll()) {
-            if (!entry.isCalled()) {
+            if (entry.getStatus() == QueueStatus.WAITING) {
                 waiting.add(entry);
             }
         }
@@ -99,15 +109,33 @@ public class QueueService {
         waiting.sort(
                 Comparator.comparingInt(
                         (QueueEntry entry) -> getPriorityValue(entry.getPriority())
-                ).thenComparing(
-                        entry -> entry.getCheckInTime()
-                )
+                ).thenComparing(QueueEntry::getCheckInTime)
         );
 
         return waiting;
     }
 
-    // Determine Priority
+    public List<QueueEntry> getCalledPatients() {
+        return getEntriesByStatus(QueueStatus.CALLED);
+    }
+
+    public List<QueueEntry> getInServicePatients() {
+        return getEntriesByStatus(QueueStatus.IN_SERVICE);
+    }
+
+    private List<QueueEntry> getEntriesByStatus(QueueStatus status) {
+
+        List<QueueEntry> result = new ArrayList<>();
+
+        for (QueueEntry entry : repository.findAll()) {
+            if (entry.getStatus() == status) {
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
     private int getPriorityValue(Priority priority) {
 
         if (priority == Priority.URGENT) {
@@ -121,7 +149,6 @@ public class QueueService {
         return 3;
     }
 
-    // Call Next Patient
     public QueueEntry callNextPatient() {
 
         List<QueueEntry> waiting = getWaitingPatients();
@@ -136,7 +163,6 @@ public class QueueService {
 
         boolean updated = updateEntry(nextPatient);
 
-        // Notify Observers only if the update succeeds
         if (updated) {
             notifyPatientCalled(nextPatient);
             return nextPatient;
@@ -145,7 +171,60 @@ public class QueueService {
         return null;
     }
 
-    // Update Queue Entry
+    public boolean startService(String token) {
+
+        QueueEntry entry = findEntryByToken(token);
+
+        if (entry == null || entry.getStatus() != QueueStatus.CALLED) {
+            return false;
+        }
+
+        entry.startService();
+
+        return updateEntry(entry);
+    }
+
+    public boolean markNoShow(String token) {
+
+        QueueEntry entry = findEntryByToken(token);
+
+        if (entry == null || entry.getStatus() != QueueStatus.CALLED) {
+            return false;
+        }
+
+        entry.markNoShow();
+
+        return updateEntry(entry);
+    }
+
+    public boolean completeService(String token) {
+
+        QueueEntry entry = findEntryByToken(token);
+
+        if (entry == null || entry.getStatus() != QueueStatus.IN_SERVICE) {
+            return false;
+        }
+
+        entry.complete();
+
+        return updateEntry(entry);
+    }
+
+    public QueueEntry findEntryByToken(String token) {
+
+        if (token == null) {
+            return null;
+        }
+
+        for (QueueEntry entry : repository.findAll()) {
+            if (entry.getToken().equals(token)) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
     public boolean updateEntry(QueueEntry updatedEntry) {
 
         if (updatedEntry == null) {
@@ -159,7 +238,6 @@ public class QueueService {
             if (entries.get(i).getToken().equals(updatedEntry.getToken())) {
 
                 entries.set(i, updatedEntry);
-
                 repository.saveAll(entries);
 
                 return true;
@@ -169,7 +247,6 @@ public class QueueService {
         return false;
     }
 
-    // Remove Patient from Queue
     public boolean removeFromQueue(String token) {
 
         if (token == null) {

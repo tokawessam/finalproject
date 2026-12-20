@@ -18,6 +18,23 @@ public class MainFrame extends javax.swing.JFrame {
     private MedicalRecordPanel medicalRecordPanel;
     private ConsultationPanel consultationPanel;
     private CreatePrescriptionPanel createPrescriptionPanel;
+    private PharmacyPanel pharmacyPanel;
+    private AddMedicationForm addMedicationForm;
+    private EditMedicationForm editMedicationForm;
+    private BillingPanel billingPanel;
+    private ReportsPanel reportsPanel;
+
+    private Service.PatientService patientService
+            = new Service.PatientService();
+
+    private Service.DoctorService doctorService
+            = new Service.DoctorService();
+
+    private Service.AppointmentService appointmentService
+            = new Service.AppointmentService();
+
+    private Service.InvoiceService invoiceService
+            = new Service.InvoiceService();
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -34,13 +51,20 @@ public class MainFrame extends javax.swing.JFrame {
         queuePanel = new QueuePanel();
         medicalRecordPanel = new MedicalRecordPanel();
         consultationPanel = new ConsultationPanel();
+        pharmacyPanel = new PharmacyPanel();
+        billingPanel = new BillingPanel();
+        reportsPanel = new ReportsPanel();
 
         patientsButton.addActionListener(e -> showPatientPanel());
         dashboardButton.addActionListener(e -> showDashboard());
         doctorsButton.addActionListener(e -> showDoctorPanel());
+
+        showDashboard();
     }
 
     public void showDashboard() {
+
+        refreshDashboard();
 
         contentPanel.removeAll();
 
@@ -50,6 +74,39 @@ public class MainFrame extends javax.swing.JFrame {
 
         contentPanel.revalidate();
         contentPanel.repaint();
+    }
+
+    private void refreshDashboard() {
+
+        // Total Patients
+        patientsCountLabel.setText(
+                String.valueOf(patientService.getAllPatients().size())
+        );
+
+        // Total Doctors
+        doctorsCountLabel.setText(
+                String.valueOf(doctorService.getAllDoctors().size())
+        );
+
+        // Appointments Today
+        long appointmentsToday = appointmentService.getAllAppointments()
+                .stream()
+                .filter(appointment
+                        -> appointment.getDateTime() != null
+                        && appointment.getDateTime().toLocalDate()
+                                .equals(java.time.LocalDate.now())
+                )
+                .count();
+
+        appointmentsCountLabel.setText(
+                String.valueOf(appointmentsToday)
+        );
+
+        // Pending Payments
+        paymentsCountLabel.setText(
+                String.valueOf(invoiceService.getUnpaidInvoices().size())
+        );
+
     }
 
     private void showPatientPanel() {
@@ -110,44 +167,103 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.revalidate();
         contentPanel.repaint();
     }
+
     public void showConsultationPanel() {
 
-    contentPanel.removeAll();
+        contentPanel.removeAll();
 
-    contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.setLayout(new java.awt.BorderLayout());
 
-    contentPanel.add(
-            consultationPanel,
-            java.awt.BorderLayout.CENTER
-    );
+        contentPanel.add(
+                consultationPanel,
+                java.awt.BorderLayout.CENTER
+        );
 
-    contentPanel.revalidate();
-    contentPanel.repaint();
-}
-public void showCreatePrescriptionPanel(
-        Model.Patient patient,
-        Model.Doctor doctor,
-        ConsultationPanel consultation) {
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
 
-    createPrescriptionPanel =
-            new CreatePrescriptionPanel(
-                    patient,
-                    doctor,
-                    consultation
-            );
+    public void showCreatePrescriptionPanel(
+            Model.Patient patient,
+            Model.Doctor doctor,
+            ConsultationPanel consultation) {
 
-    contentPanel.removeAll();
+        createPrescriptionPanel
+                = new CreatePrescriptionPanel(
+                        patient,
+                        doctor,
+                        consultation
+                );
 
-    contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.removeAll();
 
-    contentPanel.add(
-            createPrescriptionPanel,
-            java.awt.BorderLayout.CENTER
-    );
+        contentPanel.setLayout(new java.awt.BorderLayout());
 
-    contentPanel.revalidate();
-    contentPanel.repaint();
-}
+        contentPanel.add(
+                createPrescriptionPanel,
+                java.awt.BorderLayout.CENTER
+        );
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void showBillingPanel() {
+
+        contentPanel.removeAll();
+
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(billingPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    private void showReportsPanel() {
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(reportsPanel, java.awt.BorderLayout.CENTER);
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void showPharmacyPanel() {
+        pharmacyPanel.refreshInventory();
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(pharmacyPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void showEditMedicationForm(Model.Medication medication) {
+        editMedicationForm = new EditMedicationForm(medication);
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(editMedicationForm, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void showAddMedicationForm() {
+        addMedicationForm = new AddMedicationForm();
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(addMedicationForm, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -164,6 +280,7 @@ public void showCreatePrescriptionPanel(
         doctorsButton = new javax.swing.JButton();
         billingButton = new javax.swing.JButton();
         reportsButton = new javax.swing.JButton();
+        consultationButton = new javax.swing.JButton();
         pharmacyButton = new javax.swing.JButton();
         appointmentsButton = new javax.swing.JButton();
         queueButton = new javax.swing.JButton();
@@ -238,7 +355,8 @@ public void showCreatePrescriptionPanel(
         billingButton.setText("Billing");
         billingButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         billingButton.setFocusable(false);
-        sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 462, -1, -1));
+        billingButton.addActionListener(this::billingButtonActionPerformed);
+        sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 506, -1, -1));
 
         reportsButton.setBackground(new java.awt.Color(25, 55, 85));
         reportsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -246,7 +364,17 @@ public void showCreatePrescriptionPanel(
         reportsButton.setText("Reports");
         reportsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         reportsButton.setFocusable(false);
-        sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 506, -1, -1));
+        reportsButton.addActionListener(this::reportsButtonActionPerformed);
+        sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 550, -1, -1));
+
+        consultationButton.setBackground(new java.awt.Color(25, 55, 85));
+        consultationButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
+        consultationButton.setForeground(new java.awt.Color(255, 255, 255));
+        consultationButton.setText("Consultations");
+        consultationButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        consultationButton.setFocusable(false);
+        consultationButton.addActionListener(this::consultationButtonActionPerformed);
+        sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 418, -1, -1));
 
         pharmacyButton.setBackground(new java.awt.Color(25, 55, 85));
         pharmacyButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -254,7 +382,8 @@ public void showCreatePrescriptionPanel(
         pharmacyButton.setText("Pharmacy");
         pharmacyButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         pharmacyButton.setFocusable(false);
-        sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 418, -1, -1));
+        pharmacyButton.addActionListener(this::pharmacyButtonActionPerformed);
+        sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 462, -1, -1));
 
         appointmentsButton.setBackground(new java.awt.Color(25, 55, 85));
         appointmentsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -299,6 +428,7 @@ public void showCreatePrescriptionPanel(
         logoutButton.setText("Logout");
         logoutButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         logoutButton.setFocusable(false);
+        logoutButton.addActionListener(this::logoutButtonActionPerformed);
         sidebarPanel.add(logoutButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 640, -1, -1));
 
         getContentPane().add(sidebarPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
@@ -462,6 +592,47 @@ public void showCreatePrescriptionPanel(
         showMedicalRecordPanel();
     }//GEN-LAST:event_medicalRecordsButtonActionPerformed
 
+    private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
+        // TODO add your handling code here:
+        int choice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to log out?",
+                "Confirm Logout",
+                javax.swing.JOptionPane.YES_NO_OPTION,
+                javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (choice == javax.swing.JOptionPane.YES_OPTION) {
+
+            LoginFrame loginFrame = new LoginFrame();
+            loginFrame.setLocationRelativeTo(null);
+            loginFrame.setVisible(true);
+
+            this.dispose();
+        }
+    }//GEN-LAST:event_logoutButtonActionPerformed
+
+    private void billingButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_billingButtonActionPerformed
+        // TODO add your handling code here:
+        showBillingPanel();
+    }//GEN-LAST:event_billingButtonActionPerformed
+
+    private void reportsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_reportsButtonActionPerformed
+        // TODO add your handling code here:
+        showReportsPanel();
+    }//GEN-LAST:event_reportsButtonActionPerformed
+
+    private void pharmacyButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pharmacyButtonActionPerformed
+        // TODO add your handling code here:
+        showPharmacyPanel();
+    }//GEN-LAST:event_pharmacyButtonActionPerformed
+
+    private void consultationButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_consultationButtonActionPerformed
+        // TODO add your handling code here:
+        showConsultationPanel();
+
+    }//GEN-LAST:event_consultationButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -495,6 +666,7 @@ public void showCreatePrescriptionPanel(
     private javax.swing.JLabel appointmentsCountLabel;
     private javax.swing.JLabel appointmentsTitleLabel;
     private javax.swing.JButton billingButton;
+    private javax.swing.JButton consultationButton;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton dashboardButton;
     private javax.swing.JPanel dashboardPanel;

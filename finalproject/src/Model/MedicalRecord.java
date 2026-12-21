@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 public class MedicalRecord implements java.io.Serializable {
 
     private String recordId;
+    private String appointmentId;
     private Patient patient;
     private Doctor doctor;
     private String symptoms;
@@ -37,8 +38,35 @@ public class MedicalRecord implements java.io.Serializable {
         this.recordDate = LocalDateTime.now();
     }
 
+    public MedicalRecord(
+            String recordId,
+            String appointmentId,
+            Patient patient,
+            Doctor doctor,
+            String symptoms,
+            String vitalSigns,
+            String diagnosis,
+            String notes) {
+
+        this(
+                recordId,
+                patient,
+                doctor,
+                symptoms,
+                vitalSigns,
+                diagnosis,
+                notes
+        );
+
+        this.appointmentId = appointmentId;
+    }
+
     public String getRecordId() {
         return recordId;
+    }
+
+    public String getAppointmentId() {
+        return appointmentId;
     }
 
     public Patient getPatient() {

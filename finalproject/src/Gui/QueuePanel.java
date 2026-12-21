@@ -14,7 +14,10 @@ public class QueuePanel extends javax.swing.JPanel
   private Service.QueueService queueService;
   private Patterns.QueueObserver queueObserver;
   private String doctorFilter;
-
+@Override
+public void onPatientCompleted(Model.QueueEntry entry) {
+    // Update queue table
+}
     /**
      * Creates new form QueuePanel
      */
@@ -50,7 +53,10 @@ public QueuePanel(Patterns.HospitalFacade facade) {
                 );
             });
         }
-
+@Override
+public void onPatientCompleted(Model.QueueEntry entry) {
+    loadQueueData();
+}
         @Override
         public void onPatientCalled(Model.QueueEntry entry) {
 

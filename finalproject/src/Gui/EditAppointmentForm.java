@@ -68,20 +68,7 @@ public class EditAppointmentForm extends javax.swing.JPanel {
                         .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
         );
 
-        // Update form appearance
-        addAppointmentTitleLabel.setText("Edit Appointment");
-        saveAppointmentButton.setText("Save Changes");
-
-        saveAppointmentButton.addActionListener(e -> editAppointment());
-
-        cancelAppointmentButton.addActionListener(e -> {
-            java.awt.Window window
-                    = javax.swing.SwingUtilities.getWindowAncestor(this);
-
-            if (window != null) {
-                window.dispose();
-            }
-        });
+  
     }
 
     private void loadPatientsAndDoctors() {
@@ -114,134 +101,134 @@ public class EditAppointmentForm extends javax.swing.JPanel {
 
     private void editAppointment() {
 
-    try {
+        try {
 
-        // Get selected patient
-        String patientKey = (String) patientComboBox.getSelectedItem();
+            // Get selected patient
+            String patientKey = (String) patientComboBox.getSelectedItem();
 
-        if (patientKey == null) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Please select a patient."
-            );
-            return;
-        }
-
-        Model.Patient patient = patientChoices.get(patientKey);
-
-        // Get selected doctor
-        String doctorKey = (String) doctorComboBox.getSelectedItem();
-
-        if (doctorKey == null) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Please select a doctor."
-            );
-            return;
-        }
-
-        Model.Doctor doctor = doctorChoices.get(doctorKey);
-
-        // Validate date
-        String dateText = appointmentDateField.getText().trim();
-
-        if (dateText.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Please enter the appointment date."
-            );
-            return;
-        }
-
-        java.time.LocalDate date =
-                java.time.LocalDate.parse(dateText);
-
-        // Validate time
-        String timeText = appointmentTimeField.getText().trim();
-
-        if (timeText.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Please enter the appointment time."
-            );
-            return;
-        }
-
-        java.time.LocalTime time =
-                java.time.LocalTime.parse(timeText);
-
-        java.time.LocalDateTime dateTime =
-                java.time.LocalDateTime.of(date, time);
-
-        if (!dateTime.isAfter(java.time.LocalDateTime.now())) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Appointment date and time must be in the future."
-            );
-            return;
-        }
-
-        // Create updated appointment with the same ID
-        Model.Appointment updatedAppointment =
-                new Model.Appointment(
-                        selectedAppointment.getAppointmentId(),
-                        patient,
-                        doctor,
-                        dateTime
+            if (patientKey == null) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Please select a patient."
                 );
-
-        // Preserve the appointment's current status
-        updatedAppointment.setStatus(selectedAppointment.getStatus());
-
-        // Update appointment
-        boolean success =
-                appointmentService.updateAppointment(updatedAppointment);
-
-        if (success) {
-
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Appointment updated successfully!",
-                    "Success",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE
-            );
-
-            java.awt.Window window =
-                    javax.swing.SwingUtilities.getWindowAncestor(this);
-
-            if (window != null) {
-                window.dispose();
+                return;
             }
 
-        } else {
+            Model.Patient patient = patientChoices.get(patientKey);
+
+            // Get selected doctor
+            String doctorKey = (String) doctorComboBox.getSelectedItem();
+
+            if (doctorKey == null) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Please select a doctor."
+                );
+                return;
+            }
+
+            Model.Doctor doctor = doctorChoices.get(doctorKey);
+
+            // Validate date
+            String dateText = appointmentDateField.getText().trim();
+
+            if (dateText.isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Please enter the appointment date."
+                );
+                return;
+            }
+
+            java.time.LocalDate date
+                    = java.time.LocalDate.parse(dateText);
+
+            // Validate time
+            String timeText = appointmentTimeField.getText().trim();
+
+            if (timeText.isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Please enter the appointment time."
+                );
+                return;
+            }
+
+            java.time.LocalTime time
+                    = java.time.LocalTime.parse(timeText);
+
+            java.time.LocalDateTime dateTime
+                    = java.time.LocalDateTime.of(date, time);
+
+            if (!dateTime.isAfter(java.time.LocalDateTime.now())) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Appointment date and time must be in the future."
+                );
+                return;
+            }
+
+            // Create updated appointment with the same ID
+            Model.Appointment updatedAppointment
+                    = new Model.Appointment(
+                            selectedAppointment.getAppointmentId(),
+                            patient,
+                            doctor,
+                            dateTime
+                    );
+
+            // Preserve the appointment's current status
+            updatedAppointment.setStatus(selectedAppointment.getStatus());
+
+            // Update appointment
+            boolean success
+                    = appointmentService.updateAppointment(updatedAppointment);
+
+            if (success) {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Appointment updated successfully!",
+                        "Success",
+                        javax.swing.JOptionPane.INFORMATION_MESSAGE
+                );
+
+                java.awt.Window window
+                        = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+                if (window != null) {
+                    window.dispose();
+                }
+
+            } else {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this,
+                        "Update failed!\n"
+                        + "Check doctor availability, working hours, "
+                        + "and appointment conflicts.",
+                        "Update Error",
+                        javax.swing.JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+        } catch (java.time.format.DateTimeParseException ex) {
 
             javax.swing.JOptionPane.showMessageDialog(
                     this,
-                    "Update failed!\n"
-                    + "Check doctor availability, working hours, "
-                    + "and appointment conflicts.",
-                    "Update Error",
+                    "Invalid date or time format.\n"
+                    + "Date: YYYY-MM-DD\n"
+                    + "Time: HH:MM",
+                    "Invalid Input",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (Exception ex) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "An unexpected error occurred: " + ex.getMessage(),
+                    "Error",
                     javax.swing.JOptionPane.ERROR_MESSAGE
             );
         }
-
-    } catch (java.time.format.DateTimeParseException ex) {
-
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Invalid date or time format.\n"
-                + "Date: YYYY-MM-DD\n"
-                + "Time: HH:MM",
-                "Invalid Input",
-                javax.swing.JOptionPane.ERROR_MESSAGE
-        );
-
-    } catch (Exception ex) {
-
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "An unexpected error occurred: " + ex.getMessage(),
-                "Error",
-                javax.swing.JOptionPane.ERROR_MESSAGE
-        );
     }
-}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -271,7 +258,7 @@ public class EditAppointmentForm extends javax.swing.JPanel {
 
         addAppointmentTitleLabel.setFont(new java.awt.Font("Arial", 1, 24)); // NOI18N
         addAppointmentTitleLabel.setForeground(new java.awt.Color(25, 55, 85));
-        addAppointmentTitleLabel.setText("Book New Appointment");
+        addAppointmentTitleLabel.setText("Edit Appointment");
         addAppointmentTitleLabel.setPreferredSize(new java.awt.Dimension(500, 40));
         add(addAppointmentTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(25, 20, -1, -1));
 
@@ -328,11 +315,12 @@ public class EditAppointmentForm extends javax.swing.JPanel {
         saveAppointmentButton.setBackground(new java.awt.Color(40, 145, 90));
         saveAppointmentButton.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
         saveAppointmentButton.setForeground(new java.awt.Color(255, 255, 255));
-        saveAppointmentButton.setText("Book Appointment");
+        saveAppointmentButton.setText("Save Changes");
         saveAppointmentButton.setBorderPainted(false);
         saveAppointmentButton.setFocusPainted(false);
         saveAppointmentButton.setOpaque(true);
         saveAppointmentButton.setPreferredSize(new java.awt.Dimension(255, 40));
+        saveAppointmentButton.addActionListener(this::saveAppointmentButtonActionPerformed);
         add(saveAppointmentButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 405, -1, -1));
 
         cancelAppointmentButton.setBackground(new java.awt.Color(85, 100, 115));
@@ -343,8 +331,24 @@ public class EditAppointmentForm extends javax.swing.JPanel {
         cancelAppointmentButton.setFocusPainted(false);
         cancelAppointmentButton.setOpaque(true);
         cancelAppointmentButton.setPreferredSize(new java.awt.Dimension(250, 40));
+        cancelAppointmentButton.addActionListener(this::cancelAppointmentButtonActionPerformed);
         add(cancelAppointmentButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(35, 405, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void saveAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveAppointmentButtonActionPerformed
+        // TODO add your handling code here:
+        editAppointment();
+    }//GEN-LAST:event_saveAppointmentButtonActionPerformed
+
+    private void cancelAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelAppointmentButtonActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window != null) {
+            window.dispose();
+        }
+    }//GEN-LAST:event_cancelAppointmentButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

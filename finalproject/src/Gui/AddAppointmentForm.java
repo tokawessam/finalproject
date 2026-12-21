@@ -30,17 +30,6 @@ public class AddAppointmentForm extends javax.swing.JPanel {
     public AddAppointmentForm() {
         initComponents();
         loadPatientsAndDoctors();
-
-        saveAppointmentButton.addActionListener(e -> bookAppointment());
-
-        cancelAppointmentButton.addActionListener(e -> {
-            java.awt.Window window
-                    = javax.swing.SwingUtilities.getWindowAncestor(this);
-
-            if (window != null) {
-                window.dispose();
-            }
-        });
     }
 
     private void loadPatientsAndDoctors() {
@@ -300,6 +289,7 @@ public class AddAppointmentForm extends javax.swing.JPanel {
         saveAppointmentButton.setFocusPainted(false);
         saveAppointmentButton.setOpaque(true);
         saveAppointmentButton.setPreferredSize(new java.awt.Dimension(255, 40));
+        saveAppointmentButton.addActionListener(this::saveAppointmentButtonActionPerformed);
         add(saveAppointmentButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 405, -1, -1));
 
         cancelAppointmentButton.setBackground(new java.awt.Color(85, 100, 115));
@@ -310,8 +300,24 @@ public class AddAppointmentForm extends javax.swing.JPanel {
         cancelAppointmentButton.setFocusPainted(false);
         cancelAppointmentButton.setOpaque(true);
         cancelAppointmentButton.setPreferredSize(new java.awt.Dimension(250, 40));
+        cancelAppointmentButton.addActionListener(this::cancelAppointmentButtonActionPerformed);
         add(cancelAppointmentButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(35, 405, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void saveAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveAppointmentButtonActionPerformed
+        // TODO add your handling code here:
+        bookAppointment();
+    }//GEN-LAST:event_saveAppointmentButtonActionPerformed
+
+    private void cancelAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelAppointmentButtonActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window != null) {
+            window.dispose();
+        }
+    }//GEN-LAST:event_cancelAppointmentButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

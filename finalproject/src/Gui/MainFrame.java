@@ -67,10 +67,6 @@ public class MainFrame extends javax.swing.JFrame {
                 + loggedInUser.getRole()
         );
 
-        patientsButton.addActionListener(e -> showPatientPanel());
-        dashboardButton.addActionListener(e -> showDashboard());
-        doctorsButton.addActionListener(e -> showDoctorPanel());
-
         configureRoleNavigation();
 
         showDashboard();
@@ -447,6 +443,7 @@ public class MainFrame extends javax.swing.JFrame {
         dashboardButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         dashboardButton.setFocusable(false);
         dashboardButton.setPreferredSize(new java.awt.Dimension(160, 30));
+        dashboardButton.addActionListener(this::dashboardButtonActionPerformed);
         sidebarPanel.add(dashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 110, -1, -1));
 
         patientsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -456,6 +453,7 @@ public class MainFrame extends javax.swing.JFrame {
         patientsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         patientsButton.setFocusable(false);
         patientsButton.setPreferredSize(new java.awt.Dimension(160, 30));
+        patientsButton.addActionListener(this::patientsButtonActionPerformed);
         sidebarPanel.add(patientsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         doctorsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -465,6 +463,7 @@ public class MainFrame extends javax.swing.JFrame {
         doctorsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         doctorsButton.setFocusable(false);
         doctorsButton.setPreferredSize(new java.awt.Dimension(160, 30));
+        doctorsButton.addActionListener(this::doctorsButtonActionPerformed);
         sidebarPanel.add(doctorsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         billingButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -774,6 +773,21 @@ public class MainFrame extends javax.swing.JFrame {
         // TODO add your handling code here:
         showUserPanel();
     }//GEN-LAST:event_usersButtonActionPerformed
+
+    private void dashboardButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dashboardButtonActionPerformed
+        // TODO add your handling code here:
+        showDashboard();
+    }//GEN-LAST:event_dashboardButtonActionPerformed
+
+    private void patientsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientsButtonActionPerformed
+        // TODO add your handling code here:
+        showPatientPanel();
+    }//GEN-LAST:event_patientsButtonActionPerformed
+
+    private void doctorsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doctorsButtonActionPerformed
+        // TODO add your handling code here:
+        showDoctorPanel();
+    }//GEN-LAST:event_doctorsButtonActionPerformed
 
     /**
      * @param args the command line arguments

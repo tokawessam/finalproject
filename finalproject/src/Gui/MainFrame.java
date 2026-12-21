@@ -25,6 +25,7 @@ public class MainFrame extends javax.swing.JFrame {
     private BillingPanel billingPanel;
     private ReportsPanel reportsPanel;
     private UserPanel userPanel;
+    private Patterns.HospitalFacade hospitalFacade;
 
     private Service.PatientService patientService
             = new Service.PatientService();
@@ -45,21 +46,24 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame(Model.User user) {
 
-        if (user == null) {
-            throw new IllegalArgumentException(
-                    "A logged-in user is required."
-            );
-        }
+    if (user == null) {
+        throw new IllegalArgumentException(
+                "A logged-in user is required."
+        );
+    }
 
-        this.loggedInUser = user;
+    this.loggedInUser = user;
 
-        initComponents();
+    // FACADE PATTERN
+    hospitalFacade = new Patterns.HospitalFacade();
 
+    initComponents();
+    
         patientPanel = new PatientPanel();
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
-        appointmentPanel = new AppointmentPanel();
-        queuePanel = new QueuePanel();
+        appointmentPanel = new AppointmentPanel(hospitalFacade);
+        queuePanel = new QueuePanel(hospitalFacade);
         medicalRecordPanel = new MedicalRecordPanel();
         consultationPanel = new ConsultationPanel();
         pharmacyPanel = new PharmacyPanel();

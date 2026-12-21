@@ -10,17 +10,10 @@ package Gui;
  */
 public class AppointmentPanel extends javax.swing.JPanel {
 
-    private Service.AppointmentService appointmentService
-            = new Service.AppointmentService();
-
-    private Service.QueueService queueService
-            = new Service.QueueService();
-
-    private Service.PatientService patientService
-            = new Service.PatientService();
-
-    private Service.DoctorService doctorService
-            = new Service.DoctorService();
+private Service.AppointmentService appointmentService;
+private Service.QueueService queueService;
+private Service.PatientService patientService;
+private Service.DoctorService doctorService;
 
     private String selectedPatientId = null;
     private String selectedPatientName = null;
@@ -29,33 +22,49 @@ public class AppointmentPanel extends javax.swing.JPanel {
      * Creates new form AppointmentPanel
      */
     public AppointmentPanel() {
-        initComponents();
+    this(new Patterns.HospitalFacade());
+}
 
-        System.out.println(
-                new java.io.File("appointments.dat").getAbsolutePath()
-        );
+public AppointmentPanel(Patterns.HospitalFacade facade) {
 
-        loadAppointments();
-        searchAppointmentField.getDocument().addDocumentListener(
-                new javax.swing.event.DocumentListener() {
-
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                searchAppointments();
-            }
-
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                searchAppointments();
-            }
-
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) {
-                searchAppointments();
-            }
-        }
+    if (facade == null) {
+        throw new IllegalArgumentException(
+                "Hospital Facade cannot be null."
         );
     }
+
+    appointmentService = facade.getAppointmentService();
+    queueService = facade.getQueueService();
+    patientService = facade.getPatientService();
+    doctorService = facade.getDoctorService();
+
+    initComponents();
+
+    System.out.println(
+            new java.io.File("appointments.dat").getAbsolutePath()
+    );
+
+    loadAppointments();
+
+    searchAppointmentField.getDocument().addDocumentListener(
+            new javax.swing.event.DocumentListener() {
+
+        @Override
+        public void insertUpdate(javax.swing.event.DocumentEvent e) {
+            searchAppointments();
+        }
+
+        @Override
+        public void removeUpdate(javax.swing.event.DocumentEvent e) {
+            searchAppointments();
+        }
+
+        @Override
+        public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            searchAppointments();
+        }
+    });
+}
 
   public void showPatientAppointments(String patientId, String patientName) {
 

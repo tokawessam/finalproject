@@ -50,7 +50,8 @@ public class MainFrame extends javax.swing.JFrame {
 
         initComponents();
 
-        patientPanel = new PatientPanel();
+       
+        patientPanel = new PatientPanel(hospitalFacade);
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
         appointmentPanel = new AppointmentPanel(hospitalFacade);

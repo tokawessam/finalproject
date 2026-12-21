@@ -145,8 +145,14 @@ public class AddAppointmentForm extends javax.swing.JPanel {
                     );
 
             // Save appointment
-            boolean success
-                    = appointmentService.bookAppointment(appointment);
+            
+Patterns.AppointmentBookingWorkflow workflow
+        = new Patterns.AppointmentBookingWorkflow(
+                appointment,
+                appointmentService
+        );
+
+boolean success = workflow.execute();
 
             if (success) {
 

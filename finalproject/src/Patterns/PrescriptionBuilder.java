@@ -71,32 +71,37 @@ public class PrescriptionBuilder {
         return this;
     }
 
-    public Prescription build() {
+   
+public Prescription build() {
 
-        if (prescriptionId == null || prescriptionId.trim().isEmpty()
-                || patient == null
-                || doctor == null
-                || medication == null
-                || prescribedQuantity <= 0) {
+    if (prescriptionId == null || prescriptionId.trim().isEmpty()
+            || patient == null
+            || doctor == null
+            || medication == null
+            || dosage == null || dosage.trim().isEmpty()
+            || frequency == null || frequency.trim().isEmpty()
+            || duration == null || duration.trim().isEmpty()
+            || prescribedQuantity <= 0) {
 
-            throw new IllegalStateException(
-                    "Invalid prescription information"
-            );
-        }
-
-        Prescription prescription = new Prescription(
-                prescriptionId,
-                patient,
-                doctor,
-                medication,
-                dosage,
-                frequency,
-                duration,
-                instructions
+        throw new IllegalStateException(
+                "Invalid prescription information"
         );
-
-        prescription.setPrescribedQuantity(prescribedQuantity);
-
-        return prescription;
     }
+
+    Prescription prescription = new Prescription(
+            prescriptionId,
+            patient,
+            doctor,
+            medication,
+            dosage,
+            frequency,
+            duration,
+            instructions
+    );
+
+    prescription.setPrescribedQuantity(prescribedQuantity);
+
+    return prescription;
+}
+
 }

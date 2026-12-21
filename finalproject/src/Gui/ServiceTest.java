@@ -94,6 +94,452 @@ PaymentService paymentService = new PaymentService();
                 + (doctorService.findDoctorById(doctor.getId()) != null)
         );
 
+// =====================================
+// APPOINTMENT SERVICE TESTING
+// =====================================
+
+System.out.println("\n===== APPOINTMENT SERVICE TESTING =====");
+
+DoctorScheduleService scheduleService =
+        new DoctorScheduleService();
+
+// Create another patient
+Patient patient2 = new Patient(
+        "TEST_P2_" + testId,
+        "Second Test Patient",
+        "01022222222",
+        "Alexandria",
+        LocalDate.of(1999, 5, 10),
+        "01022222223"
+);
+
+// Create another doctor
+Doctor doctor2 = new Doctor(
+        "TEST_D2_" + testId,
+        "Second Test Doctor",
+        "01122222222",
+        "Alexandria",
+        "Neurology",
+        400
+);
+
+// Doctor for non-working day test
+Doctor doctor3 = new Doctor(
+        "TEST_D3_" + testId,
+        "Non Working Doctor",
+        "01133333333",
+        "Alexandria",
+        "Dermatology",
+        250
+);
+
+// Choose a future date
+LocalDate testDate = LocalDate.now().plusDays(7);
+
+String testDay = testDate.getDayOfWeek().getDisplayName(
+        java.time.format.TextStyle.FULL,
+        java.util.Locale.ENGLISH
+);
+
+// Save working schedules for all days
+for (java.time.DayOfWeek dayOfWeek :
+        java.time.DayOfWeek.values()) {
+
+    String dayName = dayOfWeek.getDisplayName(
+            java.time.format.TextStyle.FULL,
+            java.util.Locale.ENGLISH
+    );
+
+    scheduleService.saveSchedule(
+            new DoctorSchedule(
+                    doctor.getId(),
+                    dayName,
+                    "09:00",
+                    "17:00",
+                    30,
+                    true
+            )
+    );
+
+    scheduleService.saveSchedule(
+            new DoctorSchedule(
+                    doctor2.getId(),
+                    dayName,
+                    "09:00",
+                    "17:00",
+                    30,
+                    true
+            )
+    );
+
+    scheduleService.saveSchedule(
+            new DoctorSchedule(
+                    doctor3.getId(),
+                    dayName,
+                    "09:00",
+                    "17:00",
+                    30,
+                    true
+            )
+    );
+}
+
+// Make doctor3 unavailable on the selected day
+scheduleService.saveSchedule(
+        new DoctorSchedule(
+                doctor3.getId(),
+                testDay,
+                "09:00",
+                "17:00",
+                30,
+                false
+        )
+);
+
+// Helper dates
+LocalDateTime time10 =
+        LocalDateTime.of(testDate, java.time.LocalTime.of(10, 0));
+
+LocalDateTime time11 =
+        LocalDateTime.of(testDate, java.time.LocalTime.of(11, 0));
+
+
+// =====================================
+// TEST 1: INACTIVE PATIENT
+// =====================================
+
+Patient inactivePatient = new Patient(
+        "INACTIVE_P_" + testId,
+        "Inactive Patient",
+        "01033333333",
+        "Alexandria",
+        LocalDate.of(2000, 1, 1),
+        "01033333334"
+);
+
+inactivePatient.deactivate();
+
+Appointment inactivePatientAppointment = new Appointment(
+        "TEST_INACTIVE_P_" + testId,
+        inactivePatient,
+        doctor,
+        time10
+);
+
+System.out.println(
+        "Inactive Patient Rejected: "
+        + !appointmentService.bookAppointment(
+                inactivePatientAppointment)
+);
+
+
+// =====================================
+// TEST 2: INACTIVE DOCTOR
+// =====================================
+
+Doctor inactiveDoctor = new Doctor(
+        "INACTIVE_D_" + testId,
+        "Inactive Doctor",
+        "01144444444",
+        "Alexandria",
+        "Surgery",
+        500
+);
+
+inactiveDoctor.deactivate();
+
+for (java.time.DayOfWeek dayOfWeek :
+        java.time.DayOfWeek.values()) {
+
+    String dayName = dayOfWeek.getDisplayName(
+            java.time.format.TextStyle.FULL,
+            java.util.Locale.ENGLISH
+    );
+
+    scheduleService.saveSchedule(
+            new DoctorSchedule(
+                    inactiveDoctor.getId(),
+                    dayName,
+                    "09:00",
+                    "17:00",
+                    30,
+                    true
+            )
+    );
+}
+
+Appointment inactiveDoctorAppointment = new Appointment(
+        "TEST_INACTIVE_D_" + testId,
+        patient2,
+        inactiveDoctor,
+        time10
+);
+
+System.out.println(
+        "Inactive Doctor Rejected: "
+        + !appointmentService.bookAppointment(
+                inactiveDoctorAppointment)
+);
+
+
+// =====================================
+// TEST 3: PAST APPOINTMENT
+// =====================================
+
+Appointment pastAppointment = new Appointment(
+        "TEST_PAST_" + testId,
+        patient2,
+        doctor2,
+        LocalDateTime.now().minusDays(1)
+);
+
+System.out.println(
+        "Past Appointment Rejected: "
+        + !appointmentService.bookAppointment(pastAppointment)
+);
+
+
+// =====================================
+// TEST 4: DOCTOR NOT WORKING
+// =====================================
+
+Appointment nonWorkingAppointment = new Appointment(
+        "TEST_NOT_WORKING_" + testId,
+        patient2,
+        doctor3,
+        time10
+);
+
+System.out.println(
+        "Non Working Doctor Rejected: "
+        + !appointmentService.bookAppointment(
+                nonWorkingAppointment)
+);
+
+
+// =====================================
+// TEST 5: OUTSIDE WORKING HOURS
+// =====================================
+
+Appointment outsideHoursAppointment = new Appointment(
+        "TEST_OUTSIDE_HOURS_" + testId,
+        patient2,
+        doctor2,
+        LocalDateTime.of(
+                testDate,
+                java.time.LocalTime.of(8, 0)
+        )
+);
+
+System.out.println(
+        "Outside Working Hours Rejected: "
+        + !appointmentService.bookAppointment(
+                outsideHoursAppointment)
+);
+
+
+// =====================================
+// TEST 6: SAME DOCTOR OVERLAPPING
+// =====================================
+
+// First appointment
+Appointment firstDoctorAppointment = new Appointment(
+        "TEST_DOCTOR_FIRST_" + testId,
+        patient,
+        doctor,
+        time10
+);
+
+boolean firstDoctorBooking =
+        appointmentService.bookAppointment(
+                firstDoctorAppointment);
+
+// Second appointment overlaps with the first
+Appointment overlappingDoctorAppointment = new Appointment(
+        "TEST_DOCTOR_OVERLAP_" + testId,
+        patient2,
+        doctor,
+        time10.plusMinutes(15)
+);
+
+boolean overlappingDoctorBooking =
+        appointmentService.bookAppointment(
+                overlappingDoctorAppointment);
+
+System.out.println(
+        "First Doctor Appointment Booked: "
+        + firstDoctorBooking
+);
+
+System.out.println(
+        "Same Doctor Overlap Rejected: "
+        + !overlappingDoctorBooking
+);
+
+
+// =====================================
+// TEST 7: SAME PATIENT OVERLAPPING
+// =====================================
+
+// First appointment with patient
+Appointment firstPatientAppointment = new Appointment(
+        "TEST_PATIENT_FIRST_" + testId,
+        patient,
+        doctor2,
+        time11
+);
+
+boolean firstPatientBooking =
+        appointmentService.bookAppointment(
+                firstPatientAppointment);
+
+// Same patient with another doctor at overlapping time
+Appointment overlappingPatientAppointment = new Appointment(
+        "TEST_PATIENT_OVERLAP_" + testId,
+        patient,
+        doctor3,
+        time11.plusMinutes(15)
+);
+
+boolean overlappingPatientBooking =
+        appointmentService.bookAppointment(
+                overlappingPatientAppointment);
+
+System.out.println(
+        "First Patient Appointment Booked: "
+        + firstPatientBooking
+);
+
+System.out.println(
+        "Same Patient Overlap Rejected: "
+        + !overlappingPatientBooking
+);
+
+
+// =====================================
+// TEST 8: DIFFERENT DOCTOR AND PATIENT
+// =====================================
+
+Appointment differentDoctorPatientAppointment =
+        new Appointment(
+                "TEST_DIFFERENT_" + testId,
+                patient2,
+                doctor2,
+                LocalDateTime.of(
+                        testDate,
+                        java.time.LocalTime.of(13, 0)
+                )
+        );
+
+System.out.println(
+        "Different Doctor and Patient Allowed: "
+        + appointmentService.bookAppointment(
+                differentDoctorPatientAppointment)
+);
+
+
+// =====================================
+// TEST 9: CANCEL BOOKED APPOINTMENT
+// =====================================
+
+Appointment cancelAppointmentTest = new Appointment(
+        "TEST_CANCEL_" + testId,
+        patient2,
+        doctor,
+        LocalDateTime.of(
+                testDate,
+                java.time.LocalTime.of(14, 0)
+        )
+);
+
+boolean cancelBooking =
+        appointmentService.bookAppointment(
+                cancelAppointmentTest);
+
+boolean cancelResult =
+        appointmentService.cancelAppointment(
+                cancelAppointmentTest.getAppointmentId());
+
+System.out.println(
+        "Cancel Booked Appointment: "
+        + (cancelBooking
+        && cancelResult
+        && appointmentService.findAppointmentById(
+                cancelAppointmentTest.getAppointmentId()
+        ).getStatus() == AppointmentStatus.CANCELLED)
+);
+
+
+// =====================================
+// TEST 10: CHECK IN BOOKED APPOINTMENT
+// =====================================
+
+Appointment checkInTest = new Appointment(
+        "TEST_CHECKIN_" + testId,
+        patient2,
+        doctor,
+        LocalDateTime.of(
+                testDate,
+                java.time.LocalTime.of(14, 30)
+        )
+);
+
+boolean checkInBooking =
+        appointmentService.bookAppointment(checkInTest);
+
+boolean checkInResult =
+        appointmentService.checkInAppointment(
+                checkInTest.getAppointmentId());
+
+System.out.println(
+        "Check In Appointment: "
+        + (checkInBooking
+        && checkInResult
+        && appointmentService.findAppointmentById(
+                checkInTest.getAppointmentId()
+        ).getStatus() == AppointmentStatus.CHECKED_IN)
+);
+
+
+// =====================================
+// TEST 11: START CONSULTATION
+// =====================================
+
+boolean startResult =
+        appointmentService.startConsultation(
+                checkInTest.getAppointmentId());
+
+System.out.println(
+        "Start Consultation: "
+        + (startResult
+        && appointmentService.findAppointmentById(
+                checkInTest.getAppointmentId()
+        ).getStatus() == AppointmentStatus.IN_PROGRESS)
+);
+
+
+// =====================================
+// TEST 12: COMPLETE APPOINTMENT
+// =====================================
+
+boolean completeResult =
+        appointmentService.completeAppointment(
+                checkInTest.getAppointmentId());
+
+System.out.println(
+        "Complete Appointment: "
+        + (completeResult
+        && appointmentService.findAppointmentById(
+                checkInTest.getAppointmentId()
+        ).getStatus() == AppointmentStatus.COMPLETED)
+);
+
+
+System.out.println(
+        "\n===== APPOINTMENT SERVICE TESTING COMPLETED ====="
+);
+
+
         // =====================================
         // 3. DEPARTMENT TESTING
         // =====================================
@@ -918,3 +1364,5 @@ System.out.println("\n===== TESTING COMPLETED =====");
     }
      
 }
+
+

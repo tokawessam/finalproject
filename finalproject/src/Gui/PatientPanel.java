@@ -616,30 +616,30 @@ public class PatientPanel extends javax.swing.JPanel {
         patientFormPanel.setPreferredSize(new java.awt.Dimension(248, 550));
         patientFormPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        patientFormTitleLabel.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
+        patientFormTitleLabel.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         patientFormTitleLabel.setForeground(new java.awt.Color(35, 55, 75));
         patientFormTitleLabel.setText("\tRegister / edit patient");
         patientFormTitleLabel.setPreferredSize(new java.awt.Dimension(220, 22));
         patientFormPanel.add(patientFormTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 12, -1, -1));
 
-        nameLabel.setFont(new java.awt.Font("SansSerif", 0, 10)); // NOI18N
+        nameLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         nameLabel.setText("Name");
         nameLabel.setPreferredSize(new java.awt.Dimension(200, 18));
-        patientFormPanel.add(nameLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 38, -1, -1));
+        patientFormPanel.add(nameLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 36, -1, -1));
 
         patientNameField.setPreferredSize(new java.awt.Dimension(224, 36));
         patientFormPanel.add(patientNameField, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 52, -1, -1));
 
-        phoneLabel.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        phoneLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         phoneLabel.setText("Phone");
         phoneLabel.setPreferredSize(new java.awt.Dimension(200, 18));
-        patientFormPanel.add(phoneLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 94, -1, -1));
+        patientFormPanel.add(phoneLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 92, -1, -1));
 
         patientPhoneField.setPreferredSize(new java.awt.Dimension(224, 36));
         patientFormPanel.add(patientPhoneField, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 108, -1, -1));
 
         phoneErrorLabel.setBackground(new java.awt.Color(255, 235, 235));
-        phoneErrorLabel.setFont(new java.awt.Font("SansSerif", 0, 9)); // NOI18N
+        phoneErrorLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         phoneErrorLabel.setForeground(new java.awt.Color(170, 65, 65));
         phoneErrorLabel.setText("\tPhone number must be 11 digits.");
         phoneErrorLabel.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(255, 235, 235), 5, true));
@@ -650,20 +650,20 @@ public class PatientPanel extends javax.swing.JPanel {
         patientAddressField.setPreferredSize(new java.awt.Dimension(224, 36));
         patientFormPanel.add(patientAddressField, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 196, -1, -1));
 
-        addressLabel.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        addressLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         addressLabel.setText("Address");
         addressLabel.setPreferredSize(new java.awt.Dimension(200, 18));
-        patientFormPanel.add(addressLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 182, -1, -1));
+        patientFormPanel.add(addressLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 180, -1, -1));
 
-        birthDateLabel.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        birthDateLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         birthDateLabel.setText("Date of birth ");
         birthDateLabel.setPreferredSize(new java.awt.Dimension(200, 18));
-        patientFormPanel.add(birthDateLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 238, -1, -1));
+        patientFormPanel.add(birthDateLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 236, -1, -1));
 
-        emergencyContactLabel.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
+        emergencyContactLabel.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
         emergencyContactLabel.setText("\tEmergency contact");
         emergencyContactLabel.setPreferredSize(new java.awt.Dimension(200, 18));
-        patientFormPanel.add(emergencyContactLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 294, -1, -1));
+        patientFormPanel.add(emergencyContactLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 292, -1, -1));
 
         patientBirthDateField.setText("mm/dd/yyyy");
         patientBirthDateField.setPreferredSize(new java.awt.Dimension(224, 36));

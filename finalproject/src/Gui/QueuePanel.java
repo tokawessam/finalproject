@@ -14,10 +14,16 @@ public class QueuePanel extends javax.swing.JPanel
   private Service.QueueService queueService;
   private Patterns.QueueObserver queueObserver;
   private String doctorFilter;
+
+
 @Override
 public void onPatientCompleted(Model.QueueEntry entry) {
-    // Update queue table
+    javax.swing.SwingUtilities.invokeLater(
+            this::loadQueueData
+    );
 }
+
+
     /**
      * Creates new form QueuePanel
      */
@@ -53,10 +59,14 @@ public QueuePanel(Patterns.HospitalFacade facade) {
                 );
             });
         }
+
 @Override
 public void onPatientCompleted(Model.QueueEntry entry) {
-    loadQueueData();
+    javax.swing.SwingUtilities.invokeLater(
+            QueuePanel.this::loadQueueData
+    );
 }
+
         @Override
         public void onPatientCalled(Model.QueueEntry entry) {
 

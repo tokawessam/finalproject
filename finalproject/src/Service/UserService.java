@@ -192,6 +192,7 @@ public class UserService {
     }
 
     // Delete user
+    // Delete user
     public boolean deleteUser(String userId) {
 
         User user = findUserById(userId);
@@ -200,7 +201,13 @@ public class UserService {
             return false;
         }
 
-        repository.delete(user);
+        List<User> users = repository.findAll();
+
+        users.removeIf(existing
+                -> existing.getUserId().equalsIgnoreCase(userId.trim())
+        );
+
+        repository.saveAll(users);
 
         return true;
     }

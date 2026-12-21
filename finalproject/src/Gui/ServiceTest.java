@@ -1291,26 +1291,28 @@ System.out.println("\n===== OBSERVER TEST COMPLETED =====");
 
 System.out.println("\n===== TEMPLATE METHOD TESTING =====");
 
+PatientService workflowPatientService = new PatientService();
+
 Patient workflowPatient = new Patient(
-        "WORKFLOW_TEST_" + testId,
-        "Workflow Patient",
-        "01011111111",
+        "TEST_P100",
+        "Template Test Patient",
+        "01012345678",
         "Alexandria",
-        LocalDate.of(2000, 1, 1),
-        "01022222222"
+        java.time.LocalDate.of(2000, 5, 10),
+        "01098765432"
 );
 
 PatientRegistrationWorkflow registrationWorkflow =
-        new PatientRegistrationWorkflow(workflowPatient);
+        new PatientRegistrationWorkflow(
+                workflowPatient,
+                workflowPatientService
+        );
 
 boolean workflowResult = registrationWorkflow.execute();
 
 System.out.println("Registration Result: " + workflowResult);
 
 System.out.println("\n===== TEMPLATE METHOD TEST COMPLETED =====");
-
-
-
 
 
 

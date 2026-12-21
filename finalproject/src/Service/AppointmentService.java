@@ -4,10 +4,6 @@
  */
 package Service;
 
-/**
- *
- * @author lenovo
- */
 import Model.Appointment;
 import Model.AppointmentStatus;
 import Model.Patient;
@@ -21,6 +17,7 @@ import java.util.function.Consumer;
 public class AppointmentService {
 
     private FileRepository<Appointment> repository;
+
     private DoctorScheduleService scheduleService
             = new DoctorScheduleService();
 
@@ -28,9 +25,12 @@ public class AppointmentService {
         repository = new FileRepository<>("appointments.dat");
     }
 
+    // Book Appointment
     public boolean bookAppointment(Appointment appointment) {
 
-        if (appointment == null) {
+        if (appointment == null
+                || appointment.getAppointmentId() == null
+                || appointment.getAppointmentId().trim().isEmpty()) {
             return false;
         }
 
@@ -50,12 +50,14 @@ public class AppointmentService {
             return false;
         }
 
-        // Check doctor's working hours
+        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
+            return false;
+        }
+
         if (!isWithinDoctorWorkingHours(appointment)) {
             return false;
         }
 
-        // Retrieve doctor's schedule
         LocalDateTime newStart = appointment.getDateTime();
 
         String day = newStart.getDayOfWeek().getDisplayName(
@@ -70,18 +72,29 @@ public class AppointmentService {
             return false;
         }
 
-        // Check for duplicate appointment ID
+        // Check duplicate appointment ID
         if (findAppointmentById(appointment.getAppointmentId()) != null) {
             return false;
         }
 
-        // Calculate appointment end time
-        LocalDateTime newEnd = newStart.plusMinutes(
-                schedule.getAppointmentDuration()
-        );
+        int duration = schedule.getAppointmentDuration();
 
-        // Check for overlapping appointments
+        if (duration <= 0) {
+            return false;
+        }
+
+        LocalDateTime newEnd = newStart.plusMinutes(duration);
+
+        // Check overlapping appointments
         for (Appointment existing : repository.findAll()) {
+
+            if (existing == null
+                    || existing.getPatient() == null
+                    || existing.getDoctor() == null
+                    || existing.getDateTime() == null
+                    || existing.getStatus() == null) {
+                continue;
+            }
 
             boolean activeAppointment
                     = existing.getStatus() == AppointmentStatus.BOOKED
@@ -92,11 +105,15 @@ public class AppointmentService {
                 continue;
             }
 
-            LocalDateTime oldStart = existing.getDateTime();
+            int oldDuration
+                    = existing.getDoctor().getAppointmentDuration();
 
-            LocalDateTime oldEnd = oldStart.plusMinutes(
-                    existing.getDoctor().getAppointmentDuration()
-            );
+            if (oldDuration <= 0) {
+                continue;
+            }
+
+            LocalDateTime oldStart = existing.getDateTime();
+            LocalDateTime oldEnd = oldStart.plusMinutes(oldDuration);
 
             boolean overlap
                     = newStart.isBefore(oldEnd)
@@ -113,17 +130,22 @@ public class AppointmentService {
             }
         }
 
-        // Save appointment
         repository.add(appointment);
 
         return true;
     }
 
+    // Find Appointment
     public Appointment findAppointmentById(String id) {
+
+        if (id == null || id.trim().isEmpty()) {
+            return null;
+        }
 
         for (Appointment appointment : repository.findAll()) {
 
-            if (appointment.getAppointmentId().equals(id)) {
+            if (appointment != null
+                    && id.equals(appointment.getAppointmentId())) {
                 return appointment;
             }
         }
@@ -131,10 +153,12 @@ public class AppointmentService {
         return null;
     }
 
+    // Get All Appointments
     public List<Appointment> getAllAppointments() {
         return repository.findAll();
     }
 
+    // Cancel Appointment
     public boolean cancelAppointment(String id) {
 
         Appointment appointment = findAppointmentById(id);
@@ -158,7 +182,9 @@ public class AppointmentService {
         return saveAppointmentStatus(appointment);
     }
 
+    // Check In Appointment
     public boolean checkInAppointment(String id) {
+
         return transitionAppointment(
                 id,
                 AppointmentStatus.BOOKED,
@@ -167,14 +193,23 @@ public class AppointmentService {
         );
     }
 
+    // Save Updated Appointment
     private boolean saveAppointmentStatus(Appointment updatedAppointment) {
+
+        if (updatedAppointment == null
+                || updatedAppointment.getAppointmentId() == null) {
+            return false;
+        }
 
         List<Appointment> appointments = repository.findAll();
 
         for (int i = 0; i < appointments.size(); i++) {
 
-            if (appointments.get(i).getAppointmentId()
-                    .equals(updatedAppointment.getAppointmentId())) {
+            Appointment current = appointments.get(i);
+
+            if (current != null
+                    && updatedAppointment.getAppointmentId()
+                            .equals(current.getAppointmentId())) {
 
                 appointments.set(i, updatedAppointment);
 
@@ -187,13 +222,15 @@ public class AppointmentService {
         return false;
     }
 
+    // Update Appointment
     public boolean updateAppointment(Appointment updatedAppointment) {
 
         if (updatedAppointment == null
                 || updatedAppointment.getAppointmentId() == null
                 || updatedAppointment.getPatient() == null
                 || updatedAppointment.getDoctor() == null
-                || updatedAppointment.getDateTime() == null) {
+                || updatedAppointment.getDateTime() == null
+                || updatedAppointment.getStatus() == null) {
             return false;
         }
 
@@ -216,11 +253,15 @@ public class AppointmentService {
 
         int appointmentIndex = -1;
 
-        // Find the existing appointment
+        // Find existing appointment
         for (int i = 0; i < appointments.size(); i++) {
 
-            if (appointments.get(i).getAppointmentId()
-                    .equals(updatedAppointment.getAppointmentId())) {
+            Appointment current = appointments.get(i);
+
+            if (current != null
+                    && current.getAppointmentId() != null
+                    && current.getAppointmentId().equals(
+                            updatedAppointment.getAppointmentId())) {
 
                 appointmentIndex = i;
                 break;
@@ -228,6 +269,15 @@ public class AppointmentService {
         }
 
         if (appointmentIndex == -1) {
+            return false;
+        }
+
+        Appointment originalAppointment
+                = appointments.get(appointmentIndex);
+
+        // Prevent changing an appointment's status during editing
+        if (updatedAppointment.getStatus()
+                != originalAppointment.getStatus()) {
             return false;
         }
 
@@ -245,9 +295,13 @@ public class AppointmentService {
             return false;
         }
 
-        LocalDateTime newEnd = newStart.plusMinutes(
-                schedule.getAppointmentDuration()
-        );
+        int duration = schedule.getAppointmentDuration();
+
+        if (duration <= 0) {
+            return false;
+        }
+
+        LocalDateTime newEnd = newStart.plusMinutes(duration);
 
         // Check conflicts with other active appointments
         for (int i = 0; i < appointments.size(); i++) {
@@ -258,6 +312,14 @@ public class AppointmentService {
 
             Appointment existing = appointments.get(i);
 
+            if (existing == null
+                    || existing.getPatient() == null
+                    || existing.getDoctor() == null
+                    || existing.getDateTime() == null
+                    || existing.getStatus() == null) {
+                continue;
+            }
+
             boolean activeAppointment
                     = existing.getStatus() == AppointmentStatus.BOOKED
                     || existing.getStatus() == AppointmentStatus.CHECKED_IN
@@ -267,11 +329,15 @@ public class AppointmentService {
                 continue;
             }
 
-            LocalDateTime oldStart = existing.getDateTime();
+            int oldDuration
+                    = existing.getDoctor().getAppointmentDuration();
 
-            LocalDateTime oldEnd = oldStart.plusMinutes(
-                    existing.getDoctor().getAppointmentDuration()
-            );
+            if (oldDuration <= 0) {
+                continue;
+            }
+
+            LocalDateTime oldStart = existing.getDateTime();
+            LocalDateTime oldEnd = oldStart.plusMinutes(oldDuration);
 
             boolean overlap
                     = newStart.isBefore(oldEnd)
@@ -288,7 +354,6 @@ public class AppointmentService {
             }
         }
 
-        // Replace and save the updated appointment
         appointments.set(appointmentIndex, updatedAppointment);
 
         repository.saveAll(appointments);
@@ -298,6 +363,7 @@ public class AppointmentService {
 
     // State Pattern Integration
     public boolean startConsultation(String id) {
+
         return transitionAppointment(
                 id,
                 AppointmentStatus.CHECKED_IN,
@@ -307,6 +373,7 @@ public class AppointmentService {
     }
 
     public boolean completeAppointment(String id) {
+
         return transitionAppointment(
                 id,
                 AppointmentStatus.IN_PROGRESS,
@@ -316,6 +383,7 @@ public class AppointmentService {
     }
 
     public boolean markAppointmentNoShow(String id) {
+
         return transitionAppointment(
                 id,
                 AppointmentStatus.BOOKED,
@@ -324,7 +392,7 @@ public class AppointmentService {
         );
     }
 
-// Common State Transition Method
+    // Common State Transition Method
     private boolean transitionAppointment(
             String id,
             AppointmentStatus expectedStatus,
@@ -333,11 +401,8 @@ public class AppointmentService {
 
         Appointment appointment = findAppointmentById(id);
 
-        if (appointment == null) {
-            return false;
-        }
-
-        if (appointment.getStatus() != expectedStatus) {
+        if (appointment == null
+                || appointment.getStatus() != expectedStatus) {
             return false;
         }
 
@@ -350,23 +415,27 @@ public class AppointmentService {
         return saveAppointmentStatus(appointment);
     }
 
+    // Check Doctor Working Hours
     private boolean isWithinDoctorWorkingHours(Appointment appointment) {
+
+        if (appointment == null
+                || appointment.getDoctor() == null
+                || appointment.getDateTime() == null) {
+            return false;
+        }
 
         Doctor doctor = appointment.getDoctor();
 
         LocalDateTime dateTime = appointment.getDateTime();
 
-        // Get weekday, e.g. Monday
         String day = dateTime.getDayOfWeek().getDisplayName(
                 java.time.format.TextStyle.FULL,
                 java.util.Locale.ENGLISH
         );
 
-        // Find doctor's schedule for that day
         Model.DoctorSchedule schedule
                 = scheduleService.findSchedule(doctor.getId(), day);
 
-        // No schedule or doctor not working
         if (schedule == null || !schedule.isWorking()) {
             return false;
         }
@@ -379,8 +448,11 @@ public class AppointmentService {
             java.time.LocalTime end
                     = java.time.LocalTime.parse(schedule.getEndTime());
 
-            // Appointment duration from the saved schedule
             int duration = schedule.getAppointmentDuration();
+
+            if (duration <= 0 || !end.isAfter(start)) {
+                return false;
+            }
 
             java.time.LocalTime appointmentStart
                     = dateTime.toLocalTime();
@@ -388,7 +460,6 @@ public class AppointmentService {
             java.time.LocalTime appointmentEnd
                     = appointmentStart.plusMinutes(duration);
 
-            // Appointment must fit entirely inside working hours
             return !appointmentStart.isBefore(start)
                     && !appointmentEnd.isAfter(end);
 

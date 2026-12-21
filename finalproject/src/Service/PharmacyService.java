@@ -8,9 +8,9 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.Medication;
 import Model.Prescription;
+import Model.Invoice;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -20,12 +20,14 @@ public class PharmacyService {
 
     private FileRepository<Medication> medicationRepository;
     private PrescriptionService prescriptionService;
+    private InvoiceService invoiceService;
 
     public PharmacyService() {
-        medicationRepository =
-                new FileRepository<>("medications.dat");
+        medicationRepository
+                = new FileRepository<>("medications.dat");
 
         prescriptionService = new PrescriptionService();
+        invoiceService = new InvoiceService();
     }
 
     public boolean addMedication(Medication medication) {
@@ -81,53 +83,110 @@ public class PharmacyService {
         return updateMedication(medication);
     }
 
-   public boolean dispensePrescription(String prescriptionId) {
+    // Dispense all remaining quantity.
+    public boolean dispensePrescription(String prescriptionId) {
 
-    Prescription prescription =
-            prescriptionService.findPrescriptionById(prescriptionId);
+        Prescription prescription
+                = prescriptionService.findPrescriptionById(prescriptionId);
 
-    if (prescription == null || prescription.isDispensed()) {
-        return false;
+        if (prescription == null) {
+            return false;
+        }
+
+        return dispensePrescription(
+                prescriptionId,
+                prescription.getRemainingQuantity()
+        );
     }
 
-    Medication medication = findMedicationById(
-            prescription.getMedication().getMedicationId()
-    );
+// Dispense a specific quantity and generate its invoice.
+    public boolean dispensePrescription(
+            String prescriptionId, int quantity) {
 
-    if (medication == null) {
-        return false;
-    }
+        Prescription prescription
+                = prescriptionService.findPrescriptionById(prescriptionId);
 
-    int quantity = prescription.getPrescribedQuantity();
+        if (prescription == null) {
+            return false;
+        }
 
-    if (medication.getQuantity() < quantity) {
-        return false;
-    }
+        if (quantity <= 0
+                || quantity > prescription.getRemainingQuantity()) {
+            return false;
+        }
 
-    medication.dispense(quantity);
+        Medication medication = findMedicationById(
+                prescription.getMedication().getMedicationId()
+        );
 
-    if (!updateMedication(medication)) {
-        return false;
-    }
+        if (medication == null || medication.getQuantity() < quantity) {
+            return false;
+        }
 
-    prescription.markAsDispensed();
+        // Calculate this batch's invoice.
+        double subtotal = medication.getPrice() * quantity;
 
-    if (!prescriptionService.updatePrescription(prescription)) {
+        if (!Double.isFinite(subtotal) || subtotal < 0) {
+            return false;
+        }
+
+        // Deduct medication from inventory.
+        if (!medication.dispense(quantity)) {
+            return false;
+        }
+
+        if (!updateMedication(medication)) {
+            medication.addStock(quantity);
+            return false;
+        }
+
+        // Update the prescription.
+        prescription.recordDispensing(quantity);
+
+        if (!prescriptionService.updatePrescription(prescription)) {
+            medication.addStock(quantity);
+            updateMedication(medication);
+            return false;
+        }
+
+        // Create a separate invoice for this batch.
+        Invoice invoice = new Invoice(
+                generateInvoiceId(),
+                prescription.getPatient(),
+                subtotal,
+                0
+        );
+
+        try {
+
+            if (invoiceService.addInvoice(invoice)) {
+                return true;
+            }
+
+        } catch (RuntimeException e) {
+            System.err.println(
+                    "Invoice creation failed: " + e.getMessage()
+            );
+        }
+
+        // Roll back if invoice creation fails.
+        prescription.rollbackDispensing(quantity);
+        prescriptionService.updatePrescription(prescription);
+
         medication.addStock(quantity);
         updateMedication(medication);
+
         return false;
     }
 
-    return true;
-}
     public boolean updateMedication(Medication updatedMedication) {
 
         if (updatedMedication == null) {
             return false;
         }
 
-        List<Medication> medications =
-                medicationRepository.findAll();
+        List<Medication> medications
+                = medicationRepository.findAll();
 
         for (int i = 0; i < medications.size(); i++) {
 
@@ -157,5 +216,40 @@ public class PharmacyService {
         }
 
         return result;
+    }
+
+    public boolean closeRemainingPrescription(String prescriptionId) {
+
+        Prescription prescription
+                = prescriptionService.findPrescriptionById(prescriptionId);
+
+        if (prescription == null
+                || prescription.getRemainingQuantity() <= 0) {
+            return false;
+        }
+
+        prescription.closeRemainingQuantity();
+
+        return prescriptionService.updatePrescription(prescription);
+    }
+
+    private String generateInvoiceId() {
+
+        int highestNumber = 0;
+
+        for (Model.Invoice invoice : invoiceService.getAllInvoices()) {
+
+            String id = invoice.getInvoiceId();
+
+            if (id != null && id.matches("INV\\d{1,9}")) {
+                int number = Integer.parseInt(id.substring(3));
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            }
+        }
+
+        return String.format("INV%03d", highestNumber + 1);
     }
 }

@@ -22,6 +22,9 @@ public class AppointmentPanel extends javax.swing.JPanel {
     private Service.DoctorService doctorService
             = new Service.DoctorService();
 
+    private String selectedPatientId = null;
+    private String selectedPatientName = null;
+
     /**
      * Creates new form AppointmentPanel
      */
@@ -52,6 +55,18 @@ public class AppointmentPanel extends javax.swing.JPanel {
             }
         }
         );
+    }
+
+    public void showPatientAppointments(String patientId, String patientName) {
+
+        selectedPatientId = patientId;
+        selectedPatientName = patientName;
+
+        appointmentTitleLabel.setText("Appointments - " + patientName);
+
+        searchAppointmentField.setText("");
+
+        searchAppointments();
     }
 
     public void loadAppointments() {
@@ -225,6 +240,10 @@ public class AppointmentPanel extends javax.swing.JPanel {
 
         for (Model.Appointment appointment
                 : appointmentService.getAllAppointments()) {
+            if (selectedPatientId != null
+                    && !appointment.getPatient().getId().equals(selectedPatientId)) {
+                continue;
+            }
 
             Model.Patient patient = appointment.getPatient();
             Model.Doctor doctor = appointment.getDoctor();

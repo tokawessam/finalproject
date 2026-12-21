@@ -2,6 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+
 package Service;
 
 import Model.*;
@@ -10,10 +11,6 @@ import Repository.FileRepository;
 
 import java.util.List;
 
-/**
- *
- * @author moham
- */
 public class UserService {
 
     private FileRepository<User> repository;
@@ -25,7 +22,11 @@ public class UserService {
     // Create the correct factory according to the selected role
     private UserFactory getFactory(String role) {
 
-        switch (role.toUpperCase()) {
+        if (role == null) {
+            return null;
+        }
+
+        switch (role.trim().toUpperCase()) {
 
             case "ADMIN":
             case "ADMINISTRATOR":
@@ -48,6 +49,22 @@ public class UserService {
         }
     }
 
+    // Normalize roles for comparison
+    private String normalizeRole(String role) {
+
+        if (role == null) {
+            return "";
+        }
+
+        String normalized = role.trim().toUpperCase();
+
+        if (normalized.equals("ADMINISTRATOR")) {
+            return "ADMIN";
+        }
+
+        return normalized;
+    }
+
     // Register a new user
     public boolean addUser(
             String id,
@@ -59,6 +76,7 @@ public class UserService {
         if (id == null || username == null
                 || password == null || fullName == null
                 || role == null) {
+
             return false;
         }
 
@@ -66,10 +84,15 @@ public class UserService {
                 || username.trim().isEmpty()
                 || password.isEmpty()
                 || fullName.trim().isEmpty()) {
+
             return false;
         }
 
         if (findUserByUsername(username) != null) {
+            return false;
+        }
+
+        if (findUserById(id) != null) {
             return false;
         }
 
@@ -80,7 +103,7 @@ public class UserService {
         }
 
         User user = factory.createUser(
-                id,
+                id.trim(),
                 username.trim(),
                 password,
                 fullName.trim()
@@ -102,6 +125,24 @@ public class UserService {
 
             if (user.getUsername().equalsIgnoreCase(
                     username.trim())) {
+
+                return user;
+            }
+        }
+
+        return null;
+    }
+
+    // Find user by ID
+    public User findUserById(String id) {
+
+        if (id == null) {
+            return null;
+        }
+
+        for (User user : repository.findAll()) {
+
+            if (user.getUserId().equalsIgnoreCase(id.trim())) {
                 return user;
             }
         }
@@ -111,9 +152,14 @@ public class UserService {
 
     // Authenticate user
     public User authenticate(
-            String username, String password, String selectedRole) {
+            String username,
+            String password,
+            String selectedRole) {
 
-        if (username == null || password == null || selectedRole == null) {
+        if (username == null
+                || password == null
+                || selectedRole == null) {
+
             return null;
         }
 
@@ -127,23 +173,36 @@ public class UserService {
             return null;
         }
 
-        UserFactory factory = getFactory(selectedRole);
+        // Verify the actual role of the saved user
+        String actualRole = normalizeRole(user.getRole());
 
-        if (factory == null) {
+        String requestedRole = normalizeRole(selectedRole);
+
+        if (!actualRole.equals(requestedRole)) {
             return null;
         }
 
-        // Create a user with the selected role
-        return factory.createUser(
-                user.getUserId(),
-                user.getUsername(),
-                user.getPassword(),
-                user.getFullName()
-        );
+        // Return the actual saved user, not a newly created user
+        return user;
     }
 
     // Get all registered users
     public List<User> getAllUsers() {
+
         return repository.findAll();
+    }
+
+    // Delete user
+    public boolean deleteUser(String userId) {
+
+        User user = findUserById(userId);
+
+        if (user == null) {
+            return false;
+        }
+
+        repository.delete(user);
+
+        return true;
     }
 }

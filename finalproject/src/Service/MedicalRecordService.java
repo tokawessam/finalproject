@@ -8,7 +8,6 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.MedicalRecord;
 import Repository.FileRepository;
 
@@ -25,16 +24,28 @@ public class MedicalRecordService {
 
     public boolean addRecord(MedicalRecord record) {
 
-        if (record == null || record.getRecordId() == null) {
-            return false;
-        }
-
-        if (record.getPatient() == null || record.getDoctor() == null) {
+        if (record == null
+                || record.getRecordId() == null
+                || record.getRecordId().trim().isEmpty()
+                || record.getPatient() == null
+                || record.getDoctor() == null) {
             return false;
         }
 
         if (findRecordById(record.getRecordId()) != null) {
             return false;
+        }
+
+        // Prevent duplicate records for the same appointment
+        if (record.getAppointmentId() != null) {
+
+            for (MedicalRecord existing : repository.findAll()) {
+
+                if (record.getAppointmentId().equals(
+                        existing.getAppointmentId())) {
+                    return false;
+                }
+            }
         }
 
         repository.add(record);

@@ -44,7 +44,9 @@ public class ConsultationPanel extends javax.swing.JPanel {
                 : appointmentService.getAllAppointments()) {
 
             if (appointment.getStatus()
-                    == Model.AppointmentStatus.CHECKED_IN) {
+                    == Model.AppointmentStatus.CHECKED_IN
+                    || appointment.getStatus()
+                    == Model.AppointmentStatus.IN_PROGRESS) {
 
                 appointmentComboBox.addItem(
                         appointment.getAppointmentId()
@@ -296,6 +298,22 @@ public class ConsultationPanel extends javax.swing.JPanel {
 
         selectedAppointment
                 = appointmentService.findAppointmentById(appointmentId);
+        if (selectedAppointment != null
+                && selectedAppointment.getStatus()
+                != Model.AppointmentStatus.CHECKED_IN
+                && selectedAppointment.getStatus()
+                != Model.AppointmentStatus.IN_PROGRESS) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "This appointment is not available for consultation.",
+                    "Consultation",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+
+            selectedAppointment = null;
+            return;
+        }
 
         if (selectedAppointment == null) {
             javax.swing.JOptionPane.showMessageDialog(
@@ -496,6 +514,7 @@ public class ConsultationPanel extends javax.swing.JPanel {
 
         Model.MedicalRecord record = new Model.MedicalRecord(
                 recordId,
+                selectedAppointment.getAppointmentId(),
                 selectedAppointment.getPatient(),
                 selectedAppointment.getDoctor(),
                 symptoms,

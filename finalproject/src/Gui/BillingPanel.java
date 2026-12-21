@@ -4,6 +4,7 @@
  */
 package Gui;
 
+import java.util.List;
 /**
  *
  * @author moham
@@ -13,6 +14,7 @@ public class BillingPanel extends javax.swing.JPanel {
     private Service.InvoiceService invoiceService;
     private Service.PaymentService paymentService;
     private Service.PatientService patientService;
+    private String selectedPatientId = null;
 
     /**
      * Creates new form BillingPanel
@@ -71,6 +73,17 @@ public class BillingPanel extends javax.swing.JPanel {
         paymentsTable.setModel(paymentModel);
     }
 
+    public void showPatientInvoices(String patientId, String patientName) {
+
+        selectedPatientId = patientId;
+
+        titleLabel.setText("Invoices - " + patientName);
+        patientIdField.setText(patientId);
+
+        loadInvoices();
+        loadPaymentHistory(null);
+    }
+
     private void loadInvoices() {
 
         javax.swing.table.DefaultTableModel model
@@ -78,7 +91,15 @@ public class BillingPanel extends javax.swing.JPanel {
 
         model.setRowCount(0);
 
-        for (Model.Invoice invoice : invoiceService.getAllInvoices()) {
+        List<Model.Invoice> invoices;
+
+        if (selectedPatientId != null) {
+            invoices = invoiceService.getPatientInvoices(selectedPatientId);
+        } else {
+            invoices = invoiceService.getAllInvoices();
+        }
+
+        for (Model.Invoice invoice : invoices) {
 
             model.addRow(new Object[]{
                 invoice.getInvoiceId(),

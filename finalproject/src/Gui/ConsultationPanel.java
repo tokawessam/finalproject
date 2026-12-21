@@ -22,6 +22,9 @@ public class ConsultationPanel extends javax.swing.JPanel {
     private Service.PharmacyService pharmacyService
             = new Service.PharmacyService();
 
+    private Service.MedicalTestService medicalTestService
+            = new Service.MedicalTestService();
+
     private Model.Appointment selectedAppointment = null;
 
     /**
@@ -72,6 +75,27 @@ public class ConsultationPanel extends javax.swing.JPanel {
         return String.format("MR%03d", highestNumber + 1);
     }
 
+    private String generateTestRequestId() {
+
+        int highestNumber = 0;
+
+        for (Model.MedicalTest test : medicalTestService.getAllTests()) {
+
+            String id = test.getRequestId();
+
+            if (id != null && id.matches("MT\\d+")) {
+
+                int number = Integer.parseInt(id.substring(2));
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            }
+        }
+
+        return String.format("MT%03d", highestNumber + 1);
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -104,6 +128,7 @@ public class ConsultationPanel extends javax.swing.JPanel {
         requestTestButton = new javax.swing.JButton();
         completeConsultationButton = new javax.swing.JButton();
         backButton = new javax.swing.JButton();
+        manageTestsButton = new javax.swing.JButton();
 
         setBackground(new java.awt.Color(245, 248, 252));
         setPreferredSize(new java.awt.Dimension(970, 675));
@@ -223,6 +248,7 @@ public class ConsultationPanel extends javax.swing.JPanel {
         requestTestButton.setText("Request Medical Test\t");
         requestTestButton.setFocusable(false);
         requestTestButton.setPreferredSize(new java.awt.Dimension(190, 40));
+        requestTestButton.addActionListener(this::requestTestButtonActionPerformed);
         add(requestTestButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 500, -1, -1));
 
         completeConsultationButton.setBackground(new java.awt.Color(40, 145, 90));
@@ -242,6 +268,15 @@ public class ConsultationPanel extends javax.swing.JPanel {
         backButton.setPreferredSize(new java.awt.Dimension(110, 40));
         backButton.addActionListener(this::backButtonActionPerformed);
         add(backButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(830, 580, -1, -1));
+
+        manageTestsButton.setBackground(new java.awt.Color(35, 55, 80));
+        manageTestsButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        manageTestsButton.setForeground(new java.awt.Color(255, 255, 255));
+        manageTestsButton.setText("Manage Medical Tests ");
+        manageTestsButton.setFocusable(false);
+        manageTestsButton.setPreferredSize(new java.awt.Dimension(190, 40));
+        manageTestsButton.addActionListener(this::manageTestsButtonActionPerformed);
+        add(manageTestsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(630, 580, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void loadAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadAppointmentButtonActionPerformed
@@ -513,6 +548,101 @@ public class ConsultationPanel extends javax.swing.JPanel {
         loadAvailableAppointments();
     }//GEN-LAST:event_completeConsultationButtonActionPerformed
 
+    private void requestTestButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_requestTestButtonActionPerformed
+        // TODO add your handling code here:
+        if (selectedAppointment == null) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please load an appointment first.",
+                    "Medical Test",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        String testName = javax.swing.JOptionPane.showInputDialog(
+                this,
+                "Enter the medical test name:",
+                "Request Medical Test",
+                javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (testName == null) {
+            return;
+        }
+
+        testName = testName.trim();
+
+        if (testName.isEmpty()) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter a test name.",
+                    "Medical Test",
+                    javax.swing.JOptionPane.WARNING_MESSAGE
+            );
+
+            return;
+        }
+
+        String details = javax.swing.JOptionPane.showInputDialog(
+                this,
+                "Enter additional details (optional):",
+                "Medical Test Details",
+                javax.swing.JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (details == null) {
+            return;
+        }
+
+        Model.MedicalTest test = new Model.MedicalTest(
+                generateTestRequestId(),
+                selectedAppointment.getAppointmentId(),
+                selectedAppointment.getPatient(),
+                selectedAppointment.getDoctor(),
+                testName,
+                details.trim()
+        );
+
+        boolean success = medicalTestService.addTestRequest(test);
+
+        if (success) {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Medical test requested successfully!\n"
+                    + "Request ID: " + test.getRequestId()
+                    + "\nPatient: " + test.getPatient().getName()
+                    + "\nTest: " + test.getTestName(),
+                    "Success",
+                    javax.swing.JOptionPane.INFORMATION_MESSAGE
+            );
+
+        } else {
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Could not save the medical test request.",
+                    "Error",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+        }
+
+    }//GEN-LAST:event_requestTestButtonActionPerformed
+
+    private void manageTestsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_manageTestsButtonActionPerformed
+        // TODO add your handling code here:
+        java.awt.Window window
+                = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        if (window instanceof MainFrame) {
+            ((MainFrame) window).showMedicalTestsPanel();
+        }
+    }//GEN-LAST:event_manageTestsButtonActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<String> appointmentComboBox;
@@ -525,6 +655,7 @@ public class ConsultationPanel extends javax.swing.JPanel {
     private javax.swing.JTextArea diagnosisTextArea;
     private javax.swing.JLabel doctorLabel;
     private javax.swing.JButton loadAppointmentButton;
+    private javax.swing.JButton manageTestsButton;
     private javax.swing.JLabel notesLabel;
     private javax.swing.JScrollPane notesScrollPane;
     private javax.swing.JTextArea notesTextArea;

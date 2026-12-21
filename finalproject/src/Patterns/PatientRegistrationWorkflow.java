@@ -4,11 +4,6 @@
  */
 package Patterns;
 
-/**
- *
- * @author lenovo
- */
-
 import Model.Patient;
 import Service.PatientService;
 
@@ -16,11 +11,23 @@ public class PatientRegistrationWorkflow extends HospitalWorkflow {
 
     private Patient patient;
     private PatientService patientService;
+    
+// Constructor used when patientService is already available
+    public PatientRegistrationWorkflow(
+            Patient patient,
+            PatientService patientService) {
+
+        this.patient = patient;
+        this.patientService = patientService;
+    }
+// Constructor for creating a default PatientService
 
     public PatientRegistrationWorkflow(Patient patient) {
 
         this.patient = patient;
+
         this.patientService = new PatientService();
+
     }
 
     @Override
@@ -30,7 +37,8 @@ public class PatientRegistrationWorkflow extends HospitalWorkflow {
                 && patient.getId() != null
                 && !patient.getId().trim().isEmpty()
                 && patient.getName() != null
-                && !patient.getName().trim().isEmpty();
+                && !patient.getName().trim().isEmpty()
+                && patientService != null;
     }
 
     @Override

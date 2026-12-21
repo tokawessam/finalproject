@@ -28,17 +28,7 @@ public class MainFrame extends javax.swing.JFrame {
     private UserPanel userPanel;
     private Patterns.HospitalFacade hospitalFacade;
 
-    private Service.PatientService patientService
-            = new Service.PatientService();
-
-    private Service.DoctorService doctorService
-            = new Service.DoctorService();
-
-    private Service.AppointmentService appointmentService
-            = new Service.AppointmentService();
-
-    private Service.InvoiceService invoiceService
-            = new Service.InvoiceService();
+  
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -55,12 +45,22 @@ public class MainFrame extends javax.swing.JFrame {
 
         this.loggedInUser = user;
 
+<<<<<<< HEAD
         // FACADE PATTERN
         hospitalFacade = new Patterns.HospitalFacade();
 
         initComponents();
 
         patientPanel = new PatientPanel();
+=======
+   
+    initComponents();
+    
+    // FACADE PATTERN
+    hospitalFacade = new Patterns.HospitalFacade();
+    
+        patientPanel = new PatientPanel(hospitalFacade);
+>>>>>>> 156203e38c9de8d54e84efbd8c4cfef1fca9de80
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
         appointmentPanel = new AppointmentPanel(hospitalFacade);
@@ -69,7 +69,7 @@ public class MainFrame extends javax.swing.JFrame {
         consultationPanel = new ConsultationPanel();
         medicalTestsPanel = new MedicalTestsPanel();
         pharmacyPanel = new PharmacyPanel();
-        billingPanel = new BillingPanel();
+        billingPanel = new BillingPanel(hospitalFacade);
         reportsPanel = new ReportsPanel();
 
         userLabel.setText(
@@ -99,36 +99,47 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void refreshDashboard() {
 
-        // Total Patients
-        patientsCountLabel.setText(
-                String.valueOf(patientService.getAllPatients().size())
-        );
+    // Total Patients
+    patientsCountLabel.setText(
+            String.valueOf(
+                    hospitalFacade.getPatientService()
+                            .getAllPatients().size()
+            )
+    );
 
-        // Total Doctors
-        doctorsCountLabel.setText(
-                String.valueOf(doctorService.getAllDoctors().size())
-        );
+    // Total Doctors
+    doctorsCountLabel.setText(
+            String.valueOf(
+                    hospitalFacade.getDoctorService()
+                            .getAllDoctors().size()
+            )
+    );
 
-        // Appointments Today
-        long appointmentsToday = appointmentService.getAllAppointments()
-                .stream()
-                .filter(appointment
-                        -> appointment.getDateTime() != null
-                        && appointment.getDateTime().toLocalDate()
-                                .equals(java.time.LocalDate.now())
-                )
-                .count();
+    // Appointments Today
+    long appointmentsToday =
+            hospitalFacade.getAppointmentService()
+                    .getAllAppointments()
+                    .stream()
+                    .filter(appointment
+                            -> appointment.getDateTime() != null
+                            && appointment.getDateTime()
+                                    .toLocalDate()
+                                    .equals(java.time.LocalDate.now())
+                    )
+                    .count();
 
-        appointmentsCountLabel.setText(
-                String.valueOf(appointmentsToday)
-        );
+    appointmentsCountLabel.setText(
+            String.valueOf(appointmentsToday)
+    );
 
-        // Pending Payments
-        paymentsCountLabel.setText(
-                String.valueOf(invoiceService.getUnpaidInvoices().size())
-        );
-
-    }
+    // Pending Payments
+    paymentsCountLabel.setText(
+            String.valueOf(
+                    hospitalFacade.getInvoiceService()
+                            .getUnpaidInvoices().size()
+            )
+    );
+}
 
     private void showPatientPanel() {
 

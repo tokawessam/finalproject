@@ -19,6 +19,7 @@ public class MainFrame extends javax.swing.JFrame {
     private MedicalRecordPanel medicalRecordPanel;
     private ConsultationPanel consultationPanel;
     private CreatePrescriptionPanel createPrescriptionPanel;
+    private MedicalTestsPanel medicalTestsPanel;
     private PharmacyPanel pharmacyPanel;
     private AddMedicationForm addMedicationForm;
     private EditMedicationForm editMedicationForm;
@@ -46,19 +47,19 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame(Model.User user) {
 
-    if (user == null) {
-        throw new IllegalArgumentException(
-                "A logged-in user is required."
-        );
-    }
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "A logged-in user is required."
+            );
+        }
 
-    this.loggedInUser = user;
+        this.loggedInUser = user;
 
-    // FACADE PATTERN
-    hospitalFacade = new Patterns.HospitalFacade();
+        // FACADE PATTERN
+        hospitalFacade = new Patterns.HospitalFacade();
 
-    initComponents();
-    
+        initComponents();
+
         patientPanel = new PatientPanel();
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
@@ -66,6 +67,7 @@ public class MainFrame extends javax.swing.JFrame {
         queuePanel = new QueuePanel(hospitalFacade);
         medicalRecordPanel = new MedicalRecordPanel();
         consultationPanel = new ConsultationPanel();
+        medicalTestsPanel = new MedicalTestsPanel();
         pharmacyPanel = new PharmacyPanel();
         billingPanel = new BillingPanel();
         reportsPanel = new ReportsPanel();
@@ -220,6 +222,23 @@ public class MainFrame extends javax.swing.JFrame {
 
         contentPanel.add(
                 consultationPanel,
+                java.awt.BorderLayout.CENTER
+        );
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
+    public void showMedicalTestsPanel() {
+
+        medicalTestsPanel = new MedicalTestsPanel();
+
+        contentPanel.removeAll();
+
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(
+                medicalTestsPanel,
                 java.awt.BorderLayout.CENTER
         );
 

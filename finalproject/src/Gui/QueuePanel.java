@@ -13,6 +13,7 @@ public class QueuePanel extends javax.swing.JPanel
 
   private Service.QueueService queueService;
   private Patterns.QueueObserver queueObserver;
+  private String doctorFilter;
 
     /**
      * Creates new form QueuePanel
@@ -71,42 +72,55 @@ public QueuePanel(Patterns.HospitalFacade facade) {
 }
     private void loadQueueData() {
 
-        java.util.List<Model.QueueEntry> entries
-                = queueService.getAllEntries();
+    java.util.List<Model.QueueEntry> entries =
+            new java.util.ArrayList<>(queueService.getAllEntries());
 
-        javax.swing.table.DefaultTableModel model
-                = (javax.swing.table.DefaultTableModel) queueTable.getModel();
-
-        model.setRowCount(0);
-
-        for (Model.QueueEntry entry : entries) {
-
-            model.addRow(new Object[]{
-                entry.getToken(),
-                entry.getPatient().getName(),
-                entry.getDoctor().getName(),
-                entry.getPriority(),
-                entry.getCheckInTime().toString(),
-                entry.getStatus()
-            });
-        }
-
-        waitingCountLabel.setText(
-                String.valueOf(queueService.getWaitingPatients().size())
-        );
-
-        calledCountLabel.setText(
-                String.valueOf(queueService.getCalledPatients().size())
-        );
-
-        inServiceCountLabel.setText(
-                String.valueOf(queueService.getInServicePatients().size())
-        );
-
-        totalCountLabel.setText(
-                String.valueOf(entries.size())
+    if (doctorFilter != null) {
+        entries.removeIf(entry ->
+                entry.getDoctor() == null
+                || !doctorFilter.equals(entry.getDoctor().getId())
         );
     }
+
+    javax.swing.table.DefaultTableModel model =
+            (javax.swing.table.DefaultTableModel) queueTable.getModel();
+
+    model.setRowCount(0);
+
+    for (Model.QueueEntry entry : entries) {
+
+        model.addRow(new Object[]{
+            entry.getToken(),
+            entry.getPatient().getName(),
+            entry.getDoctor().getName(),
+            entry.getPriority(),
+            entry.getCheckInTime().toString(),
+            entry.getStatus()
+        });
+    }
+
+    waitingCountLabel.setText(
+            String.valueOf(
+                    queueService.getWaitingPatients(doctorFilter).size()
+            )
+    );
+
+    calledCountLabel.setText(
+            String.valueOf(
+                    queueService.getCalledPatients(doctorFilter).size()
+            )
+    );
+
+    inServiceCountLabel.setText(
+            String.valueOf(
+                    queueService.getInServicePatients(doctorFilter).size()
+            )
+    );
+
+    totalCountLabel.setText(
+            String.valueOf(entries.size())
+    );
+}
 @Override
 public void onPatientAdded(Model.QueueEntry entry) {
 

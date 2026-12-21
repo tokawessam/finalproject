@@ -24,6 +24,7 @@ public class MainFrame extends javax.swing.JFrame {
     private EditMedicationForm editMedicationForm;
     private BillingPanel billingPanel;
     private ReportsPanel reportsPanel;
+    private UserPanel userPanel;
 
     private Service.PatientService patientService
             = new Service.PatientService();
@@ -322,6 +323,7 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyButton.setVisible(false);
         billingButton.setVisible(false);
         reportsButton.setVisible(false);
+        usersButton.setVisible(false);
 
         // Show buttons according to the logged-in user's role
         switch (role) {
@@ -330,6 +332,7 @@ public class MainFrame extends javax.swing.JFrame {
                 doctorsButton.setVisible(true);
                 departmentsButton.setVisible(true);
                 reportsButton.setVisible(true);
+                usersButton.setVisible(true);
                 break;
 
             case "RECEPTIONIST":
@@ -359,6 +362,18 @@ public class MainFrame extends javax.swing.JFrame {
         logoutButton.setVisible(true);
     }
 
+    private void showUserPanel() {
+
+        userPanel = new UserPanel();
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+        contentPanel.add(userPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -382,6 +397,7 @@ public class MainFrame extends javax.swing.JFrame {
         medicalRecordsButton = new javax.swing.JButton();
         departmentsButton = new javax.swing.JButton();
         logoutButton = new javax.swing.JButton();
+        usersButton = new javax.swing.JButton();
         headerPanel = new javax.swing.JPanel();
         headerTitle = new javax.swing.JLabel();
         userLabel = new javax.swing.JLabel();
@@ -424,7 +440,7 @@ public class MainFrame extends javax.swing.JFrame {
         dashboardButton.setText("Dashboard");
         dashboardButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         dashboardButton.setFocusable(false);
-        dashboardButton.setPreferredSize(new java.awt.Dimension(76, 20));
+        dashboardButton.setPreferredSize(new java.awt.Dimension(160, 30));
         sidebarPanel.add(dashboardButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 110, -1, -1));
 
         patientsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -433,6 +449,7 @@ public class MainFrame extends javax.swing.JFrame {
         patientsButton.setText("Patients");
         patientsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         patientsButton.setFocusable(false);
+        patientsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         sidebarPanel.add(patientsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         doctorsButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -441,7 +458,7 @@ public class MainFrame extends javax.swing.JFrame {
         doctorsButton.setText("Doctors");
         doctorsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         doctorsButton.setFocusable(false);
-        doctorsButton.setPreferredSize(new java.awt.Dimension(56, 20));
+        doctorsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         sidebarPanel.add(doctorsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         billingButton.setBackground(new java.awt.Color(25, 55, 85));
@@ -450,6 +467,7 @@ public class MainFrame extends javax.swing.JFrame {
         billingButton.setText("Billing");
         billingButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         billingButton.setFocusable(false);
+        billingButton.setPreferredSize(new java.awt.Dimension(160, 30));
         billingButton.addActionListener(this::billingButtonActionPerformed);
         sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
@@ -459,6 +477,7 @@ public class MainFrame extends javax.swing.JFrame {
         reportsButton.setText("Reports");
         reportsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         reportsButton.setFocusable(false);
+        reportsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         reportsButton.addActionListener(this::reportsButtonActionPerformed);
         sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 198, -1, -1));
 
@@ -468,6 +487,7 @@ public class MainFrame extends javax.swing.JFrame {
         consultationButton.setText("Consultations");
         consultationButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         consultationButton.setFocusable(false);
+        consultationButton.setPreferredSize(new java.awt.Dimension(160, 30));
         consultationButton.addActionListener(this::consultationButtonActionPerformed);
         sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
 
@@ -477,6 +497,7 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyButton.setText("Pharmacy");
         pharmacyButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         pharmacyButton.setFocusable(false);
+        pharmacyButton.setPreferredSize(new java.awt.Dimension(160, 30));
         pharmacyButton.addActionListener(this::pharmacyButtonActionPerformed);
         sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
@@ -486,7 +507,7 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.setText("Appointments");
         appointmentsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         appointmentsButton.setFocusable(false);
-        appointmentsButton.setPreferredSize(new java.awt.Dimension(96, 20));
+        appointmentsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
         sidebarPanel.add(appointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 198, -1, -1));
 
@@ -496,6 +517,7 @@ public class MainFrame extends javax.swing.JFrame {
         queueButton.setText("Queue");
         queueButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         queueButton.setFocusable(false);
+        queueButton.setPreferredSize(new java.awt.Dimension(160, 30));
         queueButton.addActionListener(this::queueButtonActionPerformed);
         sidebarPanel.add(queueButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
 
@@ -505,6 +527,7 @@ public class MainFrame extends javax.swing.JFrame {
         medicalRecordsButton.setText("Medical Records");
         medicalRecordsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         medicalRecordsButton.setFocusable(false);
+        medicalRecordsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         medicalRecordsButton.addActionListener(this::medicalRecordsButtonActionPerformed);
         sidebarPanel.add(medicalRecordsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
@@ -514,6 +537,7 @@ public class MainFrame extends javax.swing.JFrame {
         departmentsButton.setText("Departments");
         departmentsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         departmentsButton.setFocusable(false);
+        departmentsButton.setPreferredSize(new java.awt.Dimension(160, 30));
         departmentsButton.addActionListener(this::departmentsButtonActionPerformed);
         sidebarPanel.add(departmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
 
@@ -523,8 +547,20 @@ public class MainFrame extends javax.swing.JFrame {
         logoutButton.setText("Logout");
         logoutButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         logoutButton.setFocusable(false);
+        logoutButton.setPreferredSize(new java.awt.Dimension(160, 30));
         logoutButton.addActionListener(this::logoutButtonActionPerformed);
         sidebarPanel.add(logoutButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 640, -1, -1));
+
+        usersButton.setBackground(new java.awt.Color(25, 55, 85));
+        usersButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
+        usersButton.setForeground(new java.awt.Color(255, 255, 255));
+        usersButton.setText("User Management ");
+        usersButton.setBorderPainted(false);
+        usersButton.setFocusable(false);
+        usersButton.setOpaque(true);
+        usersButton.setPreferredSize(new java.awt.Dimension(160, 30));
+        usersButton.addActionListener(this::usersButtonActionPerformed);
+        sidebarPanel.add(usersButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 286, -1, -1));
 
         getContentPane().add(sidebarPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
 
@@ -728,6 +764,11 @@ public class MainFrame extends javax.swing.JFrame {
 
     }//GEN-LAST:event_consultationButtonActionPerformed
 
+    private void usersButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usersButtonActionPerformed
+        // TODO add your handling code here:
+        showUserPanel();
+    }//GEN-LAST:event_usersButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -786,5 +827,6 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JButton reportsButton;
     private javax.swing.JPanel sidebarPanel;
     private javax.swing.JLabel userLabel;
+    private javax.swing.JButton usersButton;
     // End of variables declaration//GEN-END:variables
 }

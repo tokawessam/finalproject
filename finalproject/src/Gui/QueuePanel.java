@@ -12,6 +12,7 @@ public class QueuePanel extends javax.swing.JPanel
         implements Patterns.QueueObserver {
 
   private Service.QueueService queueService;
+  private Patterns.QueueObserver queueObserver;
 
     /**
      * Creates new form QueuePanel
@@ -33,11 +34,41 @@ public QueuePanel(Patterns.HospitalFacade facade) {
     initComponents();
 
      // Register GUI as an Observer
-    queueService.addObserver(this);
-    
+   queueObserver = new Patterns.QueueObserver() {
+
+        @Override
+        public void onPatientAdded(Model.QueueEntry entry) {
+
+            javax.swing.SwingUtilities.invokeLater(() -> {
+
+                loadQueueData();
+
+                System.out.println(
+                        "GUI Observer: Patient added - "
+                        + entry.getPatient().getName()
+                );
+            });
+        }
+
+        @Override
+        public void onPatientCalled(Model.QueueEntry entry) {
+
+            javax.swing.SwingUtilities.invokeLater(() -> {
+
+                loadQueueData();
+
+                System.out.println(
+                        "GUI Observer: Patient called - "
+                        + entry.getPatient().getName()
+                );
+            });
+        }
+    };
+
+    queueService.addObserver(queueObserver);
+
     loadQueueData();
 }
-
     private void loadQueueData() {
 
         java.util.List<Model.QueueEntry> entries

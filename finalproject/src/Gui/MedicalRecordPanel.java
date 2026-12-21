@@ -19,6 +19,8 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
     private Service.DoctorService doctorService
             = new Service.DoctorService();
 
+    private String selectedPatientId = null;
+
     /**
      * Creates new form MedicalRecordPanel
      */
@@ -69,6 +71,18 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
         return String.format("MR%03d", highestNumber + 1);
     }
 
+    public void showPatientRecords(String patientId, String patientName) {
+
+        selectedPatientId = patientId;
+
+        titleLabel.setText("Medical History - " + patientName);
+        tableTitleLabel.setText("Medical Records for " + patientName);
+
+        searchField.setText("");
+
+        searchMedicalRecords();
+    }
+
     private void searchMedicalRecords() {
 
         String keyword = searchField.getText().trim().toLowerCase();
@@ -80,6 +94,10 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
 
         for (Model.MedicalRecord record
                 : medicalRecordService.getAllRecords()) {
+            if (selectedPatientId != null
+                    && !record.getPatient().getId().equals(selectedPatientId)) {
+                continue;
+            }
 
             String recordId = record.getRecordId().toLowerCase();
             String patient = record.getPatient().getName().toLowerCase();
@@ -252,8 +270,7 @@ public class MedicalRecordPanel extends javax.swing.JPanel {
 
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
         // TODO add your handling code here:
-        loadMedicalRecords();
-
+        searchMedicalRecords();
         javax.swing.JOptionPane.showMessageDialog(
                 this,
                 "Medical records refreshed successfully.",

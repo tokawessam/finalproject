@@ -24,6 +24,30 @@ public class AppointmentService {
     public AppointmentService() {
         repository = new FileRepository<>("appointments.dat");
     }
+private boolean areRegisteredAndActive(
+        Patient patient,
+        Doctor doctor) {
+
+    if (patient == null || doctor == null) {
+        return false;
+    }
+
+    if (patient.getId() == null || patient.getId().trim().isEmpty()
+            || doctor.getId() == null || doctor.getId().trim().isEmpty()) {
+        return false;
+    }
+
+    Patient registeredPatient =
+            new PatientService().findPatientById(patient.getId());
+
+    Doctor registeredDoctor =
+            new DoctorService().findDoctorById(doctor.getId());
+
+    return registeredPatient != null
+            && registeredDoctor != null
+            && registeredPatient.isActive()
+            && registeredDoctor.isActive();
+}
 
     // Book Appointment
     public boolean bookAppointment(Appointment appointment) {
@@ -41,8 +65,8 @@ public class AppointmentService {
             return false;
         }
 
-        if (!patient.isActive() || !doctor.isActive()) {
-            return false;
+        if (!areRegisteredAndActive(patient, doctor)) {
+        return false;
         }
 
         if (appointment.getDateTime() == null
@@ -237,10 +261,9 @@ public class AppointmentService {
         Patient patient = updatedAppointment.getPatient();
         Doctor doctor = updatedAppointment.getDoctor();
 
-        if (!patient.isActive() || !doctor.isActive()) {
-            return false;
-        }
-
+       if (!areRegisteredAndActive(patient, doctor)) {
+    return false;
+}
         if (!updatedAppointment.getDateTime().isAfter(LocalDateTime.now())) {
             return false;
         }

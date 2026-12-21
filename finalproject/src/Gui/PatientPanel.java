@@ -32,7 +32,7 @@ import javax.swing.event.DocumentListener;
  */
 public class PatientPanel extends javax.swing.JPanel {
 
-    private final PatientService patientService = new PatientService();
+   private final PatientService patientService;
 
     private String editingPatientId = null;
 
@@ -44,14 +44,26 @@ public class PatientPanel extends javax.swing.JPanel {
     // CONSTRUCTOR
     // ==========================================
     public PatientPanel() {
+    this(new Patterns.HospitalFacade());
+}
 
-        initComponents();
+public PatientPanel(Patterns.HospitalFacade facade) {
 
-        phoneErrorLabel.setVisible(false);
-
-        loadPatients();
-
+    if (facade == null) {
+        throw new IllegalArgumentException("Facade cannot be null.");
     }
+
+    patientService = facade.getPatientService();
+
+    initComponents();
+
+    phoneErrorLabel.setVisible(false);
+
+    setupSearch();
+    setupTableSelection();
+
+    loadPatients();
+}
 
     // ==========================================
     // LOAD PATIENTS
@@ -183,11 +195,17 @@ public class PatientPanel extends javax.swing.JPanel {
         boolean success;
 
         // Add or update
-        if (editingPatientId == null) {
+       if (editingPatientId == null) {
 
-            success = patientService.addPatient(patient);
+    Patterns.PatientRegistrationWorkflow workflow =
+        new Patterns.PatientRegistrationWorkflow(
+                patient,
+                patientService
+        );
 
-        } else {
+success = workflow.execute();
+
+    } else {
 
             // Preserve inactive status when editing
             Patient oldPatient

@@ -45,6 +45,12 @@ public class QueueService {
         }
     }
 
+private void notifyPatientCompleted(QueueEntry entry) {
+    for (QueueObserver observer : observers) {
+        observer.onPatientCompleted(entry);
+    }
+}
+
     public String generateNextToken() {
 
         int highestNumber = 0;
@@ -236,18 +242,26 @@ public class QueueService {
         return updateEntry(entry);
     }
 
-    public boolean completeService(String token) {
+   
+public boolean completeService(String token) {
 
-        QueueEntry entry = findEntryByToken(token);
+    QueueEntry entry = findEntryByToken(token);
 
-        if (entry == null || entry.getStatus() != QueueStatus.IN_SERVICE) {
-            return false;
-        }
-
-        entry.complete();
-
-        return updateEntry(entry);
+    if (entry == null || entry.getStatus() != QueueStatus.IN_SERVICE) {
+        return false;
     }
+
+    entry.complete();
+
+    boolean updated = updateEntry(entry);
+
+    if (updated) {
+        notifyPatientCompleted(entry);
+    }
+
+    return updated;
+}
+
 
     public QueueEntry findActiveEntry(
             String patientId,
@@ -284,33 +298,26 @@ public class QueueService {
         return null;
     }
 
-   public boolean completeForPatientAndDoctor(
-        String patientId,
-        String doctorId) {
+    public boolean completeForPatientAndDoctor(
+            String patientId,
+            String doctorId) {
 
-    if (patientId == null || doctorId == null) {
-        return false;
-    }
+        QueueEntry entry =
+                findActiveEntry(patientId, doctorId);
 
-    for (Model.QueueEntry entry : repository.findAll()) {
-
-        if (entry.getPatient() != null
-                && entry.getDoctor() != null
-                && entry.getPatient().getId().equals(patientId)
-                && entry.getDoctor().getId().equals(doctorId)
-                && entry.getStatus() == Model.QueueStatus.IN_SERVICE) {
-
-            entry.complete();
-            repository.saveAll(repository.findAll());
-            entry.complete();
-repository.saveAll(repository.findAll());
-
-return true;
+        if (entry == null) {
+            return true;
         }
-    }
 
-    return false;
-}
+        if (entry.getStatus() == QueueStatus.CALLED) {
+
+            if (!startService(entry.getToken())) {
+                return false;
+            }
+        }
+
+        return completeService(entry.getToken());
+    }
 
     public QueueEntry findEntryByToken(String token) {
 

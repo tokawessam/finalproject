@@ -108,9 +108,13 @@ public class UserService {
                 fullName.trim()
         );
 
-        repository.add(user);
+       if (user == null) {
+    return false;
+}
 
-        return true;
+repository.add(user);
+
+return true;
     }
 
     // Find user by username
@@ -191,7 +195,7 @@ public class UserService {
         return repository.findAll();
     }
 
-    // Delete user
+    
     // Delete user
     public boolean deleteUser(String userId) {
 

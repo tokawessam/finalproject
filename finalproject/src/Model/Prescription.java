@@ -8,10 +8,9 @@ package Model;
  *
  * @author lenovo
  */
-
 import java.time.LocalDate;
 
-public class Prescription implements java.io.Serializable{
+public class Prescription implements java.io.Serializable {
 
     private String prescriptionId;
     private Patient patient;
@@ -23,13 +22,15 @@ public class Prescription implements java.io.Serializable{
     private String instructions;
     private LocalDate prescriptionDate;
     private boolean dispensed = false;
-    private int prescribedQuantity; 
+    private int prescribedQuantity;
+    private int dispensedQuantity = 0;
+    private boolean remainingClosed = false;
     private static final long serialVersionUID = 1L;
-    
+
     public Prescription(String prescriptionId, Patient patient,
-                        Doctor doctor, Medication medication,
-                        String dosage, String frequency,
-                        String duration, String instructions) {
+            Doctor doctor, Medication medication,
+            String dosage, String frequency,
+            String duration, String instructions) {
 
         this.prescriptionId = prescriptionId;
         this.patient = patient;
@@ -78,25 +79,93 @@ public class Prescription implements java.io.Serializable{
     public LocalDate getPrescriptionDate() {
         return prescriptionDate;
     }
+
     public boolean isDispensed() {
-    return dispensed;
-}
-
-public void markAsDispensed() {
-    dispensed = true;
-}
-public int getPrescribedQuantity() {
-    return prescribedQuantity;
-}
-
-public void setPrescribedQuantity(int quantity) {
-
-    if (quantity <= 0) {
-        throw new IllegalArgumentException(
-                "Prescribed quantity must be positive."
-        );
+        return dispensed || getRemainingQuantity() == 0;
     }
 
-    this.prescribedQuantity = quantity;
-}
+    public void markAsDispensed() {
+        dispensedQuantity = prescribedQuantity;
+        dispensed = true;
+    }
+
+    public int getPrescribedQuantity() {
+        return prescribedQuantity;
+    }
+
+    public void setPrescribedQuantity(int quantity) {
+
+        if (quantity <= 0 || quantity < getDispensedQuantity()) {
+            throw new IllegalArgumentException(
+                    "Invalid prescribed quantity."
+            );
+        }
+
+        this.prescribedQuantity = quantity;
+    }
+
+    public int getDispensedQuantity() {
+        // Compatibility with prescriptions saved before this update.
+        if (dispensed && dispensedQuantity == 0) {
+            return prescribedQuantity;
+        }
+
+        return dispensedQuantity;
+    }
+
+    public int getRemainingQuantity() {
+        if (remainingClosed) {
+            return 0;
+        }
+
+        return prescribedQuantity - getDispensedQuantity();
+    }
+
+    public boolean isRemainingClosed() {
+        return remainingClosed;
+    }
+
+    public void recordDispensing(int quantity) {
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Dispensing quantity must be positive."
+            );
+        }
+
+        if (remainingClosed || quantity > getRemainingQuantity()) {
+            throw new IllegalArgumentException(
+                    "Invalid dispensing quantity."
+            );
+        }
+
+        dispensedQuantity += quantity;
+
+        if (dispensedQuantity >= prescribedQuantity) {
+            dispensed = true;
+        }
+    }
+
+    public void rollbackDispensing(int quantity) {
+
+        if (quantity <= 0 || quantity > dispensedQuantity) {
+            throw new IllegalArgumentException(
+                    "Invalid rollback quantity."
+            );
+        }
+
+        dispensedQuantity -= quantity;
+        dispensed = false;
+    }
+
+    public void closeRemainingQuantity() {
+
+        if (getRemainingQuantity() <= 0) {
+            throw new IllegalStateException(
+                    "There is no remaining quantity to close."
+            );
+        }
+
+        remainingClosed = true;
+    }
 }

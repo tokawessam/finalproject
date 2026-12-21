@@ -11,8 +11,27 @@ import javax.swing.JOptionPane;
  * @author moham
  */
 public class AddMedicationForm extends javax.swing.JPanel {
+
     private Service.PharmacyService pharmacyService
             = new Service.PharmacyService();
+
+    private String generateMedicationId() {
+        int highestNumber = 0;
+
+        for (Model.Medication medication : pharmacyService.getAllMedications()) {
+            String id = medication.getMedicationId();
+
+            if (id != null && id.matches("MED\\d{1,9}")) {
+                int number = Integer.parseInt(id.substring(3));
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            }
+        }
+
+        return String.format("MED%03d", highestNumber + 1);
+    }
 
     /**
      * Creates new form AddMedicationForm
@@ -134,8 +153,18 @@ public class AddMedicationForm extends javax.swing.JPanel {
             String description = descriptionField.getText().trim();
 
             double price = Double.parseDouble(priceField.getText().trim());
-            int quantity = Integer.parseInt(quantityField.getText().trim());
-            int reorderLevel = Integer.parseInt(reorderLevelField.getText().trim());
+
+            String quantityText = quantityField.getText().trim();
+            String reorderText = reorderLevelField.getText().trim();
+
+            if (!quantityText.matches("\\d+") || !reorderText.matches("\\d+")) {
+                JOptionPane.showMessageDialog(
+                        this, "Quantity and Reorder Level must contain whole numbers only.");
+                return;
+            }
+
+            int quantity = Integer.parseInt(quantityText);
+            int reorderLevel = Integer.parseInt(reorderText);
 
             if (name.isEmpty() || description.isEmpty()) {
                 throw new IllegalArgumentException(
@@ -147,8 +176,7 @@ public class AddMedicationForm extends javax.swing.JPanel {
                         "Price must be positive and quantities cannot be negative.");
             }
 
-            String medicationId = "MED" + System.currentTimeMillis();
-
+            String medicationId = generateMedicationId();
             Model.Medication newMedication = new Model.Medication(
                     medicationId,
                     name,
@@ -177,7 +205,10 @@ public class AddMedicationForm extends javax.swing.JPanel {
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
-                    this, "Please enter valid numbers for price and quantities.");
+                    this,
+                    "Invalid number: " + e.getMessage()
+            );
+            e.printStackTrace();
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }

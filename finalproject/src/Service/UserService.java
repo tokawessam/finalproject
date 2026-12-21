@@ -2,7 +2,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
 package Service;
 
 import Model.*;
@@ -204,5 +203,60 @@ public class UserService {
         repository.delete(user);
 
         return true;
+    }
+
+    public void ensureDefaultUsers() {
+
+        ensureUserRole("toka", "RECEPTIONIST");
+        ensureUserRole("jana", "DOCTOR");
+        ensureUserRole("farida", "PHARMACIST");
+        ensureUserRole("hossam", "ACCOUNTANT");
+    }
+
+    private void ensureUserRole(String username, String correctRole) {
+
+        User existing = findUserByUsername(username);
+
+        if (existing == null) {
+            System.out.println("User not found: " + username);
+            return;
+        }
+
+        if (normalizeRole(existing.getRole()).equals(correctRole)) {
+            return;
+        }
+
+        // Preserve existing account information.
+        String id = existing.getUserId();
+        String name = existing.getFullName();
+        String password = existing.getPassword();
+
+        // Remove the old account using its unique ID.
+        List<User> users = repository.findAll();
+
+        users.removeIf(user
+                -> user.getUserId().equalsIgnoreCase(id)
+        );
+
+        repository.saveAll(users);
+
+        // Recreate the account with its original information.
+        boolean success = addUser(
+                id,
+                username,
+                password,
+                name,
+                correctRole
+        );
+
+        if (success) {
+            System.out.println(
+                    username + " role changed to " + correctRole
+            );
+        } else {
+            System.out.println(
+                    "Could not update role for " + username
+            );
+        }
     }
 }

@@ -4,10 +4,6 @@
  */
 package Service;
 
-/**
- *
- * @author lenovo
- */
 import Model.QueueEntry;
 import Model.Priority;
 import Model.QueueStatus;
@@ -49,6 +45,12 @@ public class QueueService {
         }
     }
 
+private void notifyPatientCompleted(QueueEntry entry) {
+    for (QueueObserver observer : observers) {
+        observer.onPatientCompleted(entry);
+    }
+}
+
     public String generateNextToken() {
 
         int highestNumber = 0;
@@ -72,15 +74,14 @@ public class QueueService {
 
     public boolean addToQueue(QueueEntry entry) {
 
-        if (entry == null || entry.getToken() == null) {
-            return false;
-        }
-
-        if (entry.getPatient() == null || entry.getDoctor() == null) {
+        if (entry == null || entry.getToken() == null
+                || entry.getPatient() == null
+                || entry.getDoctor() == null) {
             return false;
         }
 
         for (QueueEntry existing : repository.findAll()) {
+
             if (existing.getToken().equals(entry.getToken())) {
                 return false;
             }
@@ -97,18 +98,26 @@ public class QueueService {
     }
 
     public List<QueueEntry> getWaitingPatients() {
+        return getWaitingPatients(null);
+    }
+
+    public List<QueueEntry> getWaitingPatients(String doctorId) {
 
         List<QueueEntry> waiting = new ArrayList<>();
 
         for (QueueEntry entry : repository.findAll()) {
-            if (entry.getStatus() == QueueStatus.WAITING) {
+
+            if (entry.getStatus() == QueueStatus.WAITING
+                    && belongsToDoctor(entry, doctorId)) {
+
                 waiting.add(entry);
             }
         }
 
         waiting.sort(
                 Comparator.comparingInt(
-                        (QueueEntry entry) -> getPriorityValue(entry.getPriority())
+                        (QueueEntry entry) ->
+                                getPriorityValue(entry.getPriority())
                 ).thenComparing(QueueEntry::getCheckInTime)
         );
 
@@ -116,24 +125,56 @@ public class QueueService {
     }
 
     public List<QueueEntry> getCalledPatients() {
-        return getEntriesByStatus(QueueStatus.CALLED);
+        return getCalledPatients(null);
+    }
+
+    public List<QueueEntry> getCalledPatients(String doctorId) {
+
+        return getEntriesByStatus(QueueStatus.CALLED, doctorId);
     }
 
     public List<QueueEntry> getInServicePatients() {
-        return getEntriesByStatus(QueueStatus.IN_SERVICE);
+        return getInServicePatients(null);
+    }
+
+    public List<QueueEntry> getInServicePatients(String doctorId) {
+
+        return getEntriesByStatus(QueueStatus.IN_SERVICE, doctorId);
     }
 
     private List<QueueEntry> getEntriesByStatus(QueueStatus status) {
+        return getEntriesByStatus(status, null);
+    }
+
+    private List<QueueEntry> getEntriesByStatus(
+            QueueStatus status,
+            String doctorId) {
 
         List<QueueEntry> result = new ArrayList<>();
 
         for (QueueEntry entry : repository.findAll()) {
-            if (entry.getStatus() == status) {
+
+            if (entry.getStatus() == status
+                    && belongsToDoctor(entry, doctorId)) {
+
                 result.add(entry);
             }
         }
 
         return result;
+    }
+
+    private boolean belongsToDoctor(
+            QueueEntry entry,
+            String doctorId) {
+
+        if (doctorId == null) {
+            return true;
+        }
+
+        return entry != null
+                && entry.getDoctor() != null
+                && doctorId.equals(entry.getDoctor().getId());
     }
 
     private int getPriorityValue(Priority priority) {
@@ -150,8 +191,12 @@ public class QueueService {
     }
 
     public QueueEntry callNextPatient() {
+        return callNextPatient(null);
+    }
 
-        List<QueueEntry> waiting = getWaitingPatients();
+    public QueueEntry callNextPatient(String doctorId) {
+
+        List<QueueEntry> waiting = getWaitingPatients(doctorId);
 
         if (waiting.isEmpty()) {
             return null;
@@ -197,17 +242,81 @@ public class QueueService {
         return updateEntry(entry);
     }
 
-    public boolean completeService(String token) {
+   
+public boolean completeService(String token) {
 
-        QueueEntry entry = findEntryByToken(token);
+    QueueEntry entry = findEntryByToken(token);
 
-        if (entry == null || entry.getStatus() != QueueStatus.IN_SERVICE) {
-            return false;
+    if (entry == null || entry.getStatus() != QueueStatus.IN_SERVICE) {
+        return false;
+    }
+
+    entry.complete();
+
+    boolean updated = updateEntry(entry);
+
+    if (updated) {
+        notifyPatientCompleted(entry);
+    }
+
+    return updated;
+}
+
+
+    public QueueEntry findActiveEntry(
+            String patientId,
+            String doctorId) {
+
+        if (patientId == null || doctorId == null) {
+            return null;
         }
 
-        entry.complete();
+        for (QueueEntry entry : repository.findAll()) {
 
-        return updateEntry(entry);
+            if (entry == null
+                    || entry.getPatient() == null
+                    || entry.getDoctor() == null) {
+                continue;
+            }
+
+            boolean samePatient =
+                    patientId.equals(entry.getPatient().getId());
+
+            boolean sameDoctor =
+                    doctorId.equals(entry.getDoctor().getId());
+
+            QueueStatus status = entry.getStatus();
+
+            if (samePatient && sameDoctor
+                    && (status == QueueStatus.CALLED
+                    || status == QueueStatus.IN_SERVICE)) {
+
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    public boolean completeForPatientAndDoctor(
+            String patientId,
+            String doctorId) {
+
+        QueueEntry entry =
+                findActiveEntry(patientId, doctorId);
+
+        if (entry == null) {
+            return true;
+        }
+
+        if (entry.getStatus() == QueueStatus.CALLED) {
+
+            if (!startService(entry.getToken())) {
+                return false;
+            }
+        }
+
+        return completeService(entry.getToken());
     }
 
     public QueueEntry findEntryByToken(String token) {
@@ -217,6 +326,7 @@ public class QueueService {
         }
 
         for (QueueEntry entry : repository.findAll()) {
+
             if (entry.getToken().equals(token)) {
                 return entry;
             }
@@ -235,7 +345,8 @@ public class QueueService {
 
         for (int i = 0; i < entries.size(); i++) {
 
-            if (entries.get(i).getToken().equals(updatedEntry.getToken())) {
+            if (entries.get(i).getToken()
+                    .equals(updatedEntry.getToken())) {
 
                 entries.set(i, updatedEntry);
                 repository.saveAll(entries);

@@ -26,15 +26,24 @@ public class ConsultationPanel extends javax.swing.JPanel {
             = new Service.MedicalTestService();
 
     private Model.Appointment selectedAppointment = null;
+    private Service.QueueService queueSevice
+        = new Service.QueueService();
 
     /**
      * Creates new form ConsultationPanel
      */
-    public ConsultationPanel() {
-        initComponents();
-        loadAvailableAppointments();
+   public ConsultationPanel() {
+    initComponents();
 
-    }
+    loadAppointmentButton.setFocusable(false);
+    viewHistoryButton.setFocusable(false);
+    createPrescriptionButton.setFocusable(false);
+    requestTestButton.setFocusable(false);
+    completeConsultationButton.setFocusable(false);
+    backButton.setFocusable(false);
+
+    loadAvailableAppointments();
+}
 
     private void loadAvailableAppointments() {
 

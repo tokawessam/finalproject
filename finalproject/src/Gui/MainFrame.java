@@ -166,6 +166,24 @@ public class MainFrame extends javax.swing.JFrame {
         contentPanel.repaint();
     }
 
+    public void showPatientAppointments(String patientId, String patientName) {
+        appointmentPanel.showPatientAppointments(patientId, patientName);
+        showAppointmentPanel();
+    }
+
+    public void showPatientInvoices(String patientId, String patientName) {
+
+        billingPanel.showPatientInvoices(patientId, patientName);
+
+        contentPanel.removeAll();
+        contentPanel.setLayout(new java.awt.BorderLayout());
+
+        contentPanel.add(billingPanel, java.awt.BorderLayout.CENTER);
+
+        contentPanel.revalidate();
+        contentPanel.repaint();
+    }
+
     private void showQueuePanel() {
         contentPanel.removeAll();
         contentPanel.setLayout(new java.awt.BorderLayout());
@@ -184,6 +202,13 @@ public class MainFrame extends javax.swing.JFrame {
 
         contentPanel.revalidate();
         contentPanel.repaint();
+    }
+
+    public void showPatientMedicalHistory(String patientId, String patientName) {
+
+        medicalRecordPanel.showPatientRecords(patientId, patientName);
+
+        showMedicalRecordPanel();
     }
 
     public void showConsultationPanel() {
@@ -417,7 +442,7 @@ public class MainFrame extends javax.swing.JFrame {
         doctorsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         doctorsButton.setFocusable(false);
         doctorsButton.setPreferredSize(new java.awt.Dimension(56, 20));
-        sidebarPanel.add(doctorsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 198, -1, -1));
+        sidebarPanel.add(doctorsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         billingButton.setBackground(new java.awt.Color(25, 55, 85));
         billingButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -426,7 +451,7 @@ public class MainFrame extends javax.swing.JFrame {
         billingButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         billingButton.setFocusable(false);
         billingButton.addActionListener(this::billingButtonActionPerformed);
-        sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 506, -1, -1));
+        sidebarPanel.add(billingButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         reportsButton.setBackground(new java.awt.Color(25, 55, 85));
         reportsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -435,7 +460,7 @@ public class MainFrame extends javax.swing.JFrame {
         reportsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         reportsButton.setFocusable(false);
         reportsButton.addActionListener(this::reportsButtonActionPerformed);
-        sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 550, -1, -1));
+        sidebarPanel.add(reportsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 198, -1, -1));
 
         consultationButton.setBackground(new java.awt.Color(25, 55, 85));
         consultationButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -444,7 +469,7 @@ public class MainFrame extends javax.swing.JFrame {
         consultationButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         consultationButton.setFocusable(false);
         consultationButton.addActionListener(this::consultationButtonActionPerformed);
-        sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 418, -1, -1));
+        sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
 
         pharmacyButton.setBackground(new java.awt.Color(25, 55, 85));
         pharmacyButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -453,7 +478,7 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         pharmacyButton.setFocusable(false);
         pharmacyButton.addActionListener(this::pharmacyButtonActionPerformed);
-        sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 462, -1, -1));
+        sidebarPanel.add(pharmacyButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         appointmentsButton.setBackground(new java.awt.Color(25, 55, 85));
         appointmentsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -463,7 +488,7 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsButton.setFocusable(false);
         appointmentsButton.setPreferredSize(new java.awt.Dimension(96, 20));
         appointmentsButton.addActionListener(this::appointmentsButtonActionPerformed);
-        sidebarPanel.add(appointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 286, -1, -1));
+        sidebarPanel.add(appointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 198, -1, -1));
 
         queueButton.setBackground(new java.awt.Color(25, 55, 85));
         queueButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -472,7 +497,7 @@ public class MainFrame extends javax.swing.JFrame {
         queueButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         queueButton.setFocusable(false);
         queueButton.addActionListener(this::queueButtonActionPerformed);
-        sidebarPanel.add(queueButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 330, -1, -1));
+        sidebarPanel.add(queueButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
 
         medicalRecordsButton.setBackground(new java.awt.Color(25, 55, 85));
         medicalRecordsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N
@@ -481,7 +506,7 @@ public class MainFrame extends javax.swing.JFrame {
         medicalRecordsButton.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         medicalRecordsButton.setFocusable(false);
         medicalRecordsButton.addActionListener(this::medicalRecordsButtonActionPerformed);
-        sidebarPanel.add(medicalRecordsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 374, -1, -1));
+        sidebarPanel.add(medicalRecordsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 154, -1, -1));
 
         departmentsButton.setBackground(new java.awt.Color(25, 55, 85));
         departmentsButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N

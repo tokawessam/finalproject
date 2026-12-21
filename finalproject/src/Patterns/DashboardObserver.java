@@ -25,4 +25,8 @@ public class DashboardObserver implements QueueObserver {
         System.out.println("Dashboard: Patient called: "
                 + entry.getPatient().getName());
     }
+    @Override
+public void onPatientCompleted(Model.QueueEntry entry) {
+    // Refresh the queue display here
+}
 }

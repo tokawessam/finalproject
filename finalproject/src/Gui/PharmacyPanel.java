@@ -178,6 +178,7 @@ public class PharmacyPanel extends javax.swing.JPanel {
         refreshButton = new javax.swing.JToggleButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         medicationsTable = new javax.swing.JTable();
+        closePrescriptionButton = new javax.swing.JToggleButton();
 
         setBackground(new java.awt.Color(245, 248, 252));
         setPreferredSize(new java.awt.Dimension(970, 628));
@@ -301,6 +302,17 @@ public class PharmacyPanel extends javax.swing.JPanel {
         jScrollPane1.setViewportView(medicationsTable);
 
         add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 265, -1, -1));
+
+        closePrescriptionButton.setBackground(new java.awt.Color(190, 55, 55));
+        closePrescriptionButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        closePrescriptionButton.setForeground(new java.awt.Color(255, 255, 255));
+        closePrescriptionButton.setText("Close Remaining Prescription ");
+        closePrescriptionButton.setBorderPainted(false);
+        closePrescriptionButton.setFocusable(false);
+        closePrescriptionButton.setOpaque(true);
+        closePrescriptionButton.setPreferredSize(new java.awt.Dimension(240, 35));
+        closePrescriptionButton.addActionListener(this::closePrescriptionButtonActionPerformed);
+        add(closePrescriptionButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(550, 570, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshButtonActionPerformed
@@ -393,8 +405,89 @@ public class PharmacyPanel extends javax.swing.JPanel {
 
     private void dispenseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dispenseButtonActionPerformed
         // TODO add your handling code here:
-        String prescriptionId = JOptionPane.showInputDialog(this,
-                "Enter the Prescription ID:");
+            // Step 1: Get Prescription ID
+            String prescriptionId = JOptionPane.showInputDialog(
+                    this, "Enter the Prescription ID:");
+
+            if (prescriptionId == null) {
+                return;
+            }
+
+            prescriptionId = prescriptionId.trim();
+
+            if (prescriptionId.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this, "Please enter a Prescription ID.");
+                return;
+            }
+
+            // Step 2: Get dispensing quantity
+            String quantityInput = JOptionPane.showInputDialog(
+                    this, "Enter the quantity to dispense:");
+
+            if (quantityInput == null) {
+                return;
+            }
+
+            quantityInput = quantityInput.trim();
+
+            // Step 3: Validate quantity
+            if (!quantityInput.matches("[0-9]+")) {
+                JOptionPane.showMessageDialog(
+                        this, "Please enter a whole number, such as 3.");
+                return;
+            }
+
+            int quantity;
+
+            try {
+                quantity = Integer.parseInt(quantityInput);
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(
+                        this, "The quantity is too large.");
+                return;
+            }
+
+            if (quantity <= 0) {
+                JOptionPane.showMessageDialog(
+                        this, "Quantity must be greater than zero.");
+                return;
+            }
+
+            // Step 4: Dispense prescription
+            boolean success = pharmacyService.dispensePrescription(
+                    prescriptionId, quantity);
+
+            // Step 5: Display result
+            if (success) {
+
+                loadMedications();
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Medication dispensed successfully!\n"
+                        + "Quantity dispensed: " + quantity
+                        + "\nA separate invoice has been generated."
+                );
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Unable to dispense medication.\n\n"
+                        + "Please check:\n"
+                        + "- Prescription ID\n"
+                        + "- Remaining prescription quantity\n"
+                        + "- Available medication stock"
+                );
+            }
+
+    }//GEN-LAST:event_dispenseButtonActionPerformed
+
+    private void closePrescriptionButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_closePrescriptionButtonActionPerformed
+        // TODO add your handling code here:
+        String prescriptionId = JOptionPane.showInputDialog(
+                this, "Enter the Prescription ID:");
 
         if (prescriptionId == null) {
             return;
@@ -403,33 +496,39 @@ public class PharmacyPanel extends javax.swing.JPanel {
         prescriptionId = prescriptionId.trim();
 
         if (prescriptionId.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Please enter a Prescription ID.");
+            JOptionPane.showMessageDialog(
+                    this, "Please enter a Prescription ID.");
             return;
         }
 
-        boolean success = pharmacyService.dispensePrescription(
-                prescriptionId);
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to close the remaining quantity?",
+                "Confirm Closure",
+                JOptionPane.YES_NO_OPTION
+        );
 
-        if (success) {
-            loadMedications();
-
-            JOptionPane.showMessageDialog(this,
-                    "Medication dispensed successfully!");
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Unable to dispense prescription.\n\n"
-                    + "Please check that:\n"
-                    + "- The Prescription ID exists.\n"
-                    + "- The prescription has not already been dispensed.\n"
-                    + "- Sufficient medication stock is available.");
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
         }
-    }//GEN-LAST:event_dispenseButtonActionPerformed
+
+        if (pharmacyService.closeRemainingPrescription(prescriptionId)) {
+
+            JOptionPane.showMessageDialog(
+                    this, "Remaining prescription quantity closed.");
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this, "Unable to close prescription. Check its ID and status.");
+        }
+    }//GEN-LAST:event_closePrescriptionButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JToggleButton addMedicationButton;
     private javax.swing.JToggleButton backButton;
+    private javax.swing.JToggleButton closePrescriptionButton;
     private javax.swing.JToggleButton dispenseButton;
     private javax.swing.JToggleButton editMedicationButton;
     private javax.swing.JScrollPane jScrollPane1;

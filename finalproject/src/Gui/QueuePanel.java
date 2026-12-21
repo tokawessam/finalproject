@@ -8,17 +8,35 @@ package Gui;
  *
  * @author moham
  */
-public class QueuePanel extends javax.swing.JPanel {
+public class QueuePanel extends javax.swing.JPanel
+        implements Patterns.QueueObserver {
 
-    private Service.QueueService queueService = new Service.QueueService();
+  private Service.QueueService queueService;
 
     /**
      * Creates new form QueuePanel
      */
     public QueuePanel() {
-        initComponents();
-        loadQueueData();
+    this(new Patterns.HospitalFacade());
+}
+
+public QueuePanel(Patterns.HospitalFacade facade) {
+
+    if (facade == null) {
+        throw new IllegalArgumentException(
+                "Hospital Facade cannot be null."
+        );
     }
+
+    queueService = facade.getQueueService();
+
+    initComponents();
+
+     // Register GUI as an Observer
+    queueService.addObserver(this);
+    
+    loadQueueData();
+}
 
     private void loadQueueData() {
 
@@ -58,7 +76,21 @@ public class QueuePanel extends javax.swing.JPanel {
                 String.valueOf(entries.size())
         );
     }
+@Override
+public void onPatientAdded(Model.QueueEntry entry) {
 
+    javax.swing.SwingUtilities.invokeLater(
+            () -> loadQueueData()
+    );
+}
+
+@Override
+public void onPatientCalled(Model.QueueEntry entry) {
+
+    javax.swing.SwingUtilities.invokeLater(
+            () -> loadQueueData()
+    );
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

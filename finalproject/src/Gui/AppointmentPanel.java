@@ -57,58 +57,22 @@ public class AppointmentPanel extends javax.swing.JPanel {
         );
     }
 
-    public void showPatientAppointments(String patientId, String patientName) {
+  public void showPatientAppointments(String patientId, String patientName) {
 
-        selectedPatientId = patientId;
-        selectedPatientName = patientName;
+    selectedPatientId = patientId;
+    selectedPatientName = patientName;
 
-        appointmentTitleLabel.setText("Appointments - " + patientName);
+    appointmentTitleLabel.setText(
+            "Appointments - " + patientName
+    );
 
-        searchAppointmentField.setText("");
+    searchAppointmentField.setText("");
 
-        searchAppointments();
-    }
-
-    public void loadAppointments() {
-
-        javax.swing.table.DefaultTableModel model
-                = (javax.swing.table.DefaultTableModel) appointmentsTable.getModel();
-
-        model.setRowCount(0);
-
-        for (Model.Appointment appointment
-                : appointmentService.getAllAppointments()) {
-
-            Model.Patient patient = appointment.getPatient();
-            Model.Doctor doctor = appointment.getDoctor();
-
-            String patientName = patient != null
-                    ? patient.getName() : "Unknown";
-
-            String doctorName = doctor != null
-                    ? doctor.getName() : "Unknown";
-
-            String department = doctor != null
-                    && doctor.getDepartmentId() != null
-                    ? doctor.getDepartmentId() : "-";
-
-            String date = appointment.getDateTime()
-                    .toLocalDate().toString();
-
-            String time = appointment.getDateTime()
-                    .toLocalTime().toString();
-
-            model.addRow(new Object[]{
-                appointment.getAppointmentId(),
-                patientName,
-                doctorName,
-                department,
-                date,
-                time,
-                appointment.getStatus()
-            });
-        }
-    }
+    loadAppointments();
+}
+  public void loadAppointments() {
+    searchAppointments();
+}
 
     private void editSelectedAppointment() {
 

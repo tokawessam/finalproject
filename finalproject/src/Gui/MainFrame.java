@@ -45,22 +45,12 @@ public class MainFrame extends javax.swing.JFrame {
 
         this.loggedInUser = user;
 
-<<<<<<< HEAD
         // FACADE PATTERN
         hospitalFacade = new Patterns.HospitalFacade();
 
         initComponents();
 
         patientPanel = new PatientPanel();
-=======
-   
-    initComponents();
-    
-    // FACADE PATTERN
-    hospitalFacade = new Patterns.HospitalFacade();
-    
-        patientPanel = new PatientPanel(hospitalFacade);
->>>>>>> 156203e38c9de8d54e84efbd8c4cfef1fca9de80
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
         appointmentPanel = new AppointmentPanel(hospitalFacade);

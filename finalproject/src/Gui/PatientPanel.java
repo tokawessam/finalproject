@@ -51,33 +51,6 @@ public class PatientPanel extends javax.swing.JPanel {
 
         loadPatients();
 
-        // New Patient button
-        newPatientButton.addActionListener(e -> clearForm());
-
-        // Clear button
-        clearPatientFormButton.addActionListener(e -> clearForm());
-
-        // Save button
-        savePatientButton.addActionListener(e -> savePatient());
-
-        // Search functionality
-        setupSearch();
-
-        // Search filter
-        searchFilterComboBox.addActionListener(e -> filterPatients());
-
-        // Table selection
-        setupTableSelection();
-
-        // Patient-related actions
-        medicalHistoryButton.addActionListener(
-                e -> showPatientAction("Medical History"));
-
-        patientAppointmentsButton.addActionListener(
-                e -> showPatientAction("Appointments"));
-
-        patientInvoicesButton.addActionListener(
-                e -> showPatientAction("Invoices"));
     }
 
     // ==========================================
@@ -347,7 +320,6 @@ public class PatientPanel extends javax.swing.JPanel {
     // ==========================================
     // TABLE SELECTION
     // ==========================================
-    
     private void setupTableSelection() {
 
         patientsTable.getSelectionModel().addListSelectionListener(e -> {
@@ -435,6 +407,46 @@ public class PatientPanel extends javax.swing.JPanel {
         if (patient == null) {
             return;
         }
+        if (action.equals("Medical History")) {
+
+            java.awt.Window window
+                    = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+            if (window instanceof MainFrame) {
+                ((MainFrame) window).showPatientMedicalHistory(
+                        patient.getId(),
+                        patient.getName()
+                );
+            }
+
+            return;
+        }
+        if (action.equals("Appointments")) {
+            java.awt.Window window
+                    = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+            if (window instanceof MainFrame) {
+                ((MainFrame) window).showPatientAppointments(
+                        patient.getId(),
+                        patient.getName()
+                );
+            }
+            return;
+        }
+        if (action.equals("Invoices")) {
+
+            java.awt.Window window
+                    = javax.swing.SwingUtilities.getWindowAncestor(this);
+
+            if (window instanceof MainFrame) {
+                ((MainFrame) window).showPatientInvoices(
+                        patient.getId(),
+                        patient.getName()
+                );
+            }
+
+            return;
+        }
 
         JOptionPane.showMessageDialog(
                 this,
@@ -503,6 +515,7 @@ public class PatientPanel extends javax.swing.JPanel {
         newPatientButton.setAlignmentY(18.0F);
         newPatientButton.setFocusable(false);
         newPatientButton.setPreferredSize(new java.awt.Dimension(120, 36));
+        newPatientButton.addActionListener(this::newPatientButtonActionPerformed);
         add(newPatientButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 12, -1, -1));
 
         patientDirectoryPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -557,26 +570,41 @@ public class PatientPanel extends javax.swing.JPanel {
 
         patientDirectoryPanel.add(patientScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(13, 83, -1, -1));
 
-        medicalHistoryButton.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        medicalHistoryButton.setForeground(new java.awt.Color(35, 55, 75));
+        medicalHistoryButton.setBackground(new java.awt.Color(35, 55, 75));
+        medicalHistoryButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        medicalHistoryButton.setForeground(new java.awt.Color(255, 255, 255));
         medicalHistoryButton.setText("Medical history ");
         medicalHistoryButton.setActionCommand(" ");
         medicalHistoryButton.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(215, 222, 230), 1, true));
+        medicalHistoryButton.setBorderPainted(false);
+        medicalHistoryButton.setFocusable(false);
+        medicalHistoryButton.setOpaque(true);
         medicalHistoryButton.setPreferredSize(new java.awt.Dimension(115, 36));
+        medicalHistoryButton.addActionListener(this::medicalHistoryButtonActionPerformed);
         patientDirectoryPanel.add(medicalHistoryButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(14, 252, -1, -1));
 
-        patientInvoicesButton.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        patientInvoicesButton.setForeground(new java.awt.Color(35, 55, 75));
+        patientInvoicesButton.setBackground(new java.awt.Color(35, 55, 75));
+        patientInvoicesButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        patientInvoicesButton.setForeground(new java.awt.Color(255, 255, 255));
         patientInvoicesButton.setText("Invoices");
         patientInvoicesButton.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(215, 222, 230), 1, true));
+        patientInvoicesButton.setBorderPainted(false);
+        patientInvoicesButton.setFocusable(false);
+        patientInvoicesButton.setOpaque(true);
         patientInvoicesButton.setPreferredSize(new java.awt.Dimension(115, 36));
+        patientInvoicesButton.addActionListener(this::patientInvoicesButtonActionPerformed);
         patientDirectoryPanel.add(patientInvoicesButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(256, 252, -1, -1));
 
-        patientAppointmentsButton.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
-        patientAppointmentsButton.setForeground(new java.awt.Color(35, 55, 75));
+        patientAppointmentsButton.setBackground(new java.awt.Color(35, 55, 75));
+        patientAppointmentsButton.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        patientAppointmentsButton.setForeground(new java.awt.Color(255, 255, 255));
         patientAppointmentsButton.setText("Appointments ");
         patientAppointmentsButton.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(215, 222, 230), 1, true));
+        patientAppointmentsButton.setBorderPainted(false);
+        patientAppointmentsButton.setFocusable(false);
+        patientAppointmentsButton.setOpaque(true);
         patientAppointmentsButton.setPreferredSize(new java.awt.Dimension(115, 36));
+        patientAppointmentsButton.addActionListener(this::patientAppointmentsButtonActionPerformed);
         patientDirectoryPanel.add(patientAppointmentsButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(135, 252, -1, -1));
 
         add(patientDirectoryPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(19, 60, -1, -1));
@@ -650,16 +678,48 @@ public class PatientPanel extends javax.swing.JPanel {
         savePatientButton.setText("\tSave patient");
         savePatientButton.setFocusable(false);
         savePatientButton.setPreferredSize(new java.awt.Dimension(110, 40));
+        savePatientButton.addActionListener(this::savePatientButtonActionPerformed);
         patientFormPanel.add(savePatientButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(12, 354, -1, -1));
 
         clearPatientFormButton.setFont(new java.awt.Font("SansSerif", 0, 12)); // NOI18N
         clearPatientFormButton.setForeground(new java.awt.Color(35, 55, 75));
         clearPatientFormButton.setText("Clear");
         clearPatientFormButton.setPreferredSize(new java.awt.Dimension(90, 40));
+        clearPatientFormButton.addActionListener(this::clearPatientFormButtonActionPerformed);
         patientFormPanel.add(clearPatientFormButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(122, 354, -1, -1));
 
         add(patientFormPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(529, 60, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
+
+    private void patientAppointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientAppointmentsButtonActionPerformed
+        // TODO add your handling code here:
+        showPatientAction("Appointments");
+    }//GEN-LAST:event_patientAppointmentsButtonActionPerformed
+
+    private void medicalHistoryButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_medicalHistoryButtonActionPerformed
+        // TODO add your handling code here:
+        showPatientAction("Medical History");
+    }//GEN-LAST:event_medicalHistoryButtonActionPerformed
+
+    private void newPatientButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_newPatientButtonActionPerformed
+        // TODO add your handling code here:
+        clearForm();
+    }//GEN-LAST:event_newPatientButtonActionPerformed
+
+    private void clearPatientFormButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearPatientFormButtonActionPerformed
+        // TODO add your handling code here:
+        clearForm();
+    }//GEN-LAST:event_clearPatientFormButtonActionPerformed
+
+    private void savePatientButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_savePatientButtonActionPerformed
+        // TODO add your handling code here:
+        savePatient();
+    }//GEN-LAST:event_savePatientButtonActionPerformed
+
+    private void patientInvoicesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_patientInvoicesButtonActionPerformed
+        // TODO add your handling code here:
+        showPatientAction("Invoices");
+    }//GEN-LAST:event_patientInvoicesButtonActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

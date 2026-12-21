@@ -8,8 +8,6 @@ package Patterns;
  *
  * @author lenovo
  */
-
-
 import Model.QueueEntry;
 
 public interface QueueObserver {
@@ -17,4 +15,6 @@ public interface QueueObserver {
     void onPatientAdded(QueueEntry entry);
 
     void onPatientCalled(QueueEntry entry);
+
+    void onPatientCompleted(QueueEntry entry);
 }

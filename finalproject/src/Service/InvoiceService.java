@@ -25,7 +25,12 @@ public class InvoiceService {
 
     public boolean addInvoice(Invoice invoice) {
 
-        if (invoice == null || invoice.getInvoiceId() == null) {
+        if (invoice == null) {
+            return false;
+        }
+
+        if (invoice.getInvoiceId() == null
+                || invoice.getInvoiceId().trim().isEmpty()) {
             return false;
         }
 
@@ -33,7 +38,8 @@ public class InvoiceService {
             return false;
         }
 
-        if (invoice.getTotal() < 0) {
+        if (!Double.isFinite(invoice.getTotal())
+                || invoice.getTotal() < 0) {
             return false;
         }
 
@@ -48,13 +54,16 @@ public class InvoiceService {
 
     public Invoice findInvoiceById(String id) {
 
-        if (id == null) {
+        if (id == null || id.trim().isEmpty()) {
             return null;
         }
 
         for (Invoice invoice : repository.findAll()) {
 
-            if (invoice.getInvoiceId().equals(id)) {
+            if (invoice != null
+                    && invoice.getInvoiceId() != null
+                    && invoice.getInvoiceId().equals(id)) {
+
                 return invoice;
             }
         }
@@ -70,9 +79,17 @@ public class InvoiceService {
 
         List<Invoice> result = new ArrayList<>();
 
+        if (patientId == null || patientId.trim().isEmpty()) {
+            return result;
+        }
+
         for (Invoice invoice : repository.findAll()) {
 
-            if (invoice.getPatient().getId().equals(patientId)) {
+            if (invoice != null
+                    && invoice.getPatient() != null
+                    && invoice.getPatient().getId() != null
+                    && invoice.getPatient().getId().equals(patientId)) {
+
                 result.add(invoice);
             }
         }
@@ -86,7 +103,10 @@ public class InvoiceService {
 
         for (Invoice invoice : repository.findAll()) {
 
-            if (invoice.getStatus() != InvoiceStatus.PAID) {
+            if (invoice != null
+                    && invoice.getStatus() != null
+                    && invoice.getStatus() != InvoiceStatus.PAID) {
+
                 result.add(invoice);
             }
         }
@@ -100,12 +120,40 @@ public class InvoiceService {
             return false;
         }
 
+        if (updatedInvoice.getInvoiceId() == null
+                || updatedInvoice.getInvoiceId().trim().isEmpty()) {
+            return false;
+        }
+
+        if (updatedInvoice.getPatient() == null) {
+            return false;
+        }
+
+        if (!Double.isFinite(updatedInvoice.getTotal())
+                || updatedInvoice.getTotal() < 0) {
+            return false;
+        }
+
+        if (!Double.isFinite(updatedInvoice.getPaidAmount())
+                || updatedInvoice.getPaidAmount() < 0
+                || updatedInvoice.getPaidAmount() > updatedInvoice.getTotal()) {
+            return false;
+        }
+
+        if (updatedInvoice.getStatus() == null) {
+            return false;
+        }
+
         List<Invoice> invoices = repository.findAll();
 
         for (int i = 0; i < invoices.size(); i++) {
 
-            if (invoices.get(i).getInvoiceId()
-                    .equals(updatedInvoice.getInvoiceId())) {
+            Invoice current = invoices.get(i);
+
+            if (current != null
+                    && current.getInvoiceId() != null
+                    && current.getInvoiceId().equals(
+                            updatedInvoice.getInvoiceId())) {
 
                 invoices.set(i, updatedInvoice);
 

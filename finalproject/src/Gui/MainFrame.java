@@ -587,13 +587,9 @@ public class MainFrame extends javax.swing.JFrame {
         lowStockTitleLabel = new javax.swing.JLabel();
         lowStockCountLabel = new javax.swing.JLabel();
         doctorSchedulesPanel = new javax.swing.JPanel();
-        doctorSchedulesTitleLabel = new javax.swing.JLabel();
-        doctorSchedulesDataLabel = new javax.swing.JLabel();
         doctorSchedulesScrollPane = new javax.swing.JScrollPane();
         doctorSchedulesTable = new javax.swing.JTable();
         recentActivityPanel = new javax.swing.JPanel();
-        recentActivityTitleLabel = new javax.swing.JLabel();
-        recentActivityDataLabel = new javax.swing.JLabel();
         recentActivityScrollPane = new javax.swing.JScrollPane();
         recentActivityTable = new javax.swing.JTable();
 
@@ -973,18 +969,6 @@ public class MainFrame extends javax.swing.JFrame {
         doctorSchedulesPanel.setPreferredSize(new java.awt.Dimension(440, 108));
         doctorSchedulesPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        doctorSchedulesTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
-        doctorSchedulesTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
-        doctorSchedulesTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        doctorSchedulesTitleLabel.setText("DOCTOR SCHEDULES ");
-        doctorSchedulesTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        doctorSchedulesPanel.add(doctorSchedulesTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 420, 25));
-
-        doctorSchedulesDataLabel.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
-        doctorSchedulesDataLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        doctorSchedulesDataLabel.setText("Loading schedules... ");
-        doctorSchedulesPanel.add(doctorSchedulesDataLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 420, 68));
-
         doctorSchedulesScrollPane.setPreferredSize(new java.awt.Dimension(420, 90));
 
         doctorSchedulesTable.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
@@ -1009,18 +993,6 @@ public class MainFrame extends javax.swing.JFrame {
         recentActivityPanel.setBackground(new java.awt.Color(255, 255, 255));
         recentActivityPanel.setPreferredSize(new java.awt.Dimension(440, 108));
         recentActivityPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        recentActivityTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
-        recentActivityTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
-        recentActivityTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        recentActivityTitleLabel.setText("RECENT ACTIVITY ");
-        recentActivityTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        recentActivityPanel.add(recentActivityTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 420, 25));
-
-        recentActivityDataLabel.setFont(new java.awt.Font("Arial", 0, 11)); // NOI18N
-        recentActivityDataLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        recentActivityDataLabel.setText("No recent activity ");
-        recentActivityPanel.add(recentActivityDataLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 420, 68));
 
         recentActivityScrollPane.setPreferredSize(new java.awt.Dimension(420, 90));
 
@@ -1194,11 +1166,9 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel dashboardPanel;
     private javax.swing.JLabel dashboardTitle;
     private javax.swing.JButton departmentsButton;
-    private javax.swing.JLabel doctorSchedulesDataLabel;
     private javax.swing.JPanel doctorSchedulesPanel;
     private javax.swing.JScrollPane doctorSchedulesScrollPane;
     private javax.swing.JTable doctorSchedulesTable;
-    private javax.swing.JLabel doctorSchedulesTitleLabel;
     private javax.swing.JButton doctorsButton;
     private javax.swing.JLabel doctorsCountLabel;
     private javax.swing.JLabel doctorsTitleLabel;
@@ -1217,11 +1187,9 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel paymentsTitleLabel;
     private javax.swing.JButton pharmacyButton;
     private javax.swing.JButton queueButton;
-    private javax.swing.JLabel recentActivityDataLabel;
     private javax.swing.JPanel recentActivityPanel;
     private javax.swing.JScrollPane recentActivityScrollPane;
     private javax.swing.JTable recentActivityTable;
-    private javax.swing.JLabel recentActivityTitleLabel;
     private javax.swing.JButton reportsButton;
     private javax.swing.JLabel revenueCountLabel;
     private javax.swing.JLabel revenueTitleLabel;

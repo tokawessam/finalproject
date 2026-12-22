@@ -8,7 +8,6 @@ package Model;
  *
  * @author lenovo
  */
-
 import java.time.LocalDate;
 
 public class Invoice implements java.io.Serializable {
@@ -23,7 +22,7 @@ public class Invoice implements java.io.Serializable {
     private static final long serialVersionUID = 1L;
 
     public Invoice(String invoiceId, Patient patient,
-                   double subtotal, double discount) {
+            double subtotal, double discount) {
 
         this.invoiceId = invoiceId;
         this.patient = patient;
@@ -86,7 +85,23 @@ public class Invoice implements java.io.Serializable {
 
         return true;
     }
+
     public void setPaidAmount(double paidAmount) {
-    this.paidAmount = paidAmount;
-}
+
+        if (paidAmount < 0
+                || !Double.isFinite(paidAmount)
+                || paidAmount > getTotal()) {
+            throw new IllegalArgumentException("Invalid paid amount.");
+        }
+
+        this.paidAmount = paidAmount;
+
+        if (paidAmount == 0) {
+            status = InvoiceStatus.UNPAID;
+        } else if (paidAmount >= getTotal()) {
+            status = InvoiceStatus.PAID;
+        } else {
+            status = InvoiceStatus.PARTIALLY_PAID;
+        }
+    }
 }

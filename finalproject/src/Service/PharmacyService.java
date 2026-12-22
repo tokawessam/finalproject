@@ -4,13 +4,9 @@
  */
 package Service;
 
-/**
- *
- * @author lenovo
- */
 import Model.Medication;
 import Model.Prescription;
-import Model.Invoice;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -18,16 +14,34 @@ import java.util.List;
 
 public class PharmacyService {
 
-    private FileRepository<Medication> medicationRepository;
-    private PrescriptionService prescriptionService;
-    private InvoiceService invoiceService;
+    private final Repository<Medication> medicationRepository;
+    private final PrescriptionService prescriptionService;
+    private final InvoiceService invoiceService;
 
     public PharmacyService() {
-        medicationRepository
-                = new FileRepository<>("medications.dat");
+        this(
+                new FileRepository<>("medications.dat"),
+                new PrescriptionService(),
+                new InvoiceService()
+        );
+    }
 
-        prescriptionService = new PrescriptionService();
-        invoiceService = new InvoiceService();
+    public PharmacyService(
+            Repository<Medication> medicationRepository,
+            PrescriptionService prescriptionService,
+            InvoiceService invoiceService) {
+
+        if (medicationRepository == null
+                || prescriptionService == null
+                || invoiceService == null) {
+            throw new IllegalArgumentException(
+                    "Dependencies cannot be null."
+            );
+        }
+
+        this.medicationRepository = medicationRepository;
+        this.prescriptionService = prescriptionService;
+        this.invoiceService = invoiceService;
     }
 
     public boolean addMedication(Medication medication) {
@@ -37,7 +51,8 @@ public class PharmacyService {
             return false;
         }
 
-        if (findMedicationById(medication.getMedicationId()) != null) {
+        if (findMedicationById(
+                medication.getMedicationId()) != null) {
             return false;
         }
 
@@ -54,7 +69,9 @@ public class PharmacyService {
 
         for (Medication medication : medicationRepository.findAll()) {
 
-            if (medication.getMedicationId().equals(id)) {
+            if (medication != null
+                    && medication.getMedicationId() != null
+                    && medication.getMedicationId().equals(id)) {
                 return medication;
             }
         }
@@ -86,8 +103,8 @@ public class PharmacyService {
     // Dispense all remaining quantity.
     public boolean dispensePrescription(String prescriptionId) {
 
-        Prescription prescription
-                = prescriptionService.findPrescriptionById(prescriptionId);
+        Prescription prescription =
+                prescriptionService.findPrescriptionById(prescriptionId);
 
         if (prescription == null) {
             return false;
@@ -99,14 +116,15 @@ public class PharmacyService {
         );
     }
 
-// Dispense a specific quantity and generate its invoice.
+    // Dispense a specific quantity and generate its invoice.
     public boolean dispensePrescription(
             String prescriptionId, int quantity) {
 
-        Prescription prescription
-                = prescriptionService.findPrescriptionById(prescriptionId);
+        Prescription prescription =
+                prescriptionService.findPrescriptionById(prescriptionId);
 
-        if (prescription == null) {
+        if (prescription == null
+                || prescription.getMedication() == null) {
             return false;
         }
 
@@ -115,15 +133,16 @@ public class PharmacyService {
             return false;
         }
 
-        Medication medication = findMedicationById(
-                prescription.getMedication().getMedicationId()
-        );
+        String medicationId =
+                prescription.getMedication().getMedicationId();
 
-        if (medication == null || medication.getQuantity() < quantity) {
+        Medication medication = findMedicationById(medicationId);
+
+        if (medication == null
+                || medication.getQuantity() < quantity) {
             return false;
         }
 
-        // Calculate this batch's invoice.
         double subtotal = medication.getPrice() * quantity;
 
         if (!Double.isFinite(subtotal) || subtotal < 0) {
@@ -149,21 +168,16 @@ public class PharmacyService {
             return false;
         }
 
-        // Create a separate invoice for this batch.
-        Invoice invoice = new Invoice(
-                generateInvoiceId(),
-                prescription.getPatient(),
-                subtotal,
-                0
-        );
-
+        // Create invoice through InvoiceService.
         try {
 
-            if (invoiceService.addInvoice(invoice)) {
+            if (invoiceService.createInvoiceForDispensedPrescription(
+                    prescription, subtotal)) {
                 return true;
             }
 
         } catch (RuntimeException e) {
+
             System.err.println(
                     "Invoice creation failed: " + e.getMessage()
             );
@@ -181,17 +195,22 @@ public class PharmacyService {
 
     public boolean updateMedication(Medication updatedMedication) {
 
-        if (updatedMedication == null) {
+        if (updatedMedication == null
+                || updatedMedication.getMedicationId() == null) {
             return false;
         }
 
-        List<Medication> medications
-                = medicationRepository.findAll();
+        List<Medication> medications =
+                medicationRepository.findAll();
 
         for (int i = 0; i < medications.size(); i++) {
 
-            if (medications.get(i).getMedicationId()
-                    .equals(updatedMedication.getMedicationId())) {
+            Medication current = medications.get(i);
+
+            if (current != null
+                    && current.getMedicationId() != null
+                    && current.getMedicationId().equals(
+                            updatedMedication.getMedicationId())) {
 
                 medications.set(i, updatedMedication);
 
@@ -210,7 +229,7 @@ public class PharmacyService {
 
         for (Medication medication : medicationRepository.findAll()) {
 
-            if (medication.isLowStock()) {
+            if (medication != null && medication.isLowStock()) {
                 result.add(medication);
             }
         }
@@ -220,8 +239,8 @@ public class PharmacyService {
 
     public boolean closeRemainingPrescription(String prescriptionId) {
 
-        Prescription prescription
-                = prescriptionService.findPrescriptionById(prescriptionId);
+        Prescription prescription =
+                prescriptionService.findPrescriptionById(prescriptionId);
 
         if (prescription == null
                 || prescription.getRemainingQuantity() <= 0) {
@@ -231,25 +250,5 @@ public class PharmacyService {
         prescription.closeRemainingQuantity();
 
         return prescriptionService.updatePrescription(prescription);
-    }
-
-    private String generateInvoiceId() {
-
-        int highestNumber = 0;
-
-        for (Model.Invoice invoice : invoiceService.getAllInvoices()) {
-
-            String id = invoice.getInvoiceId();
-
-            if (id != null && id.matches("INV\\d{1,9}")) {
-                int number = Integer.parseInt(id.substring(3));
-
-                if (number > highestNumber) {
-                    highestNumber = number;
-                }
-            }
-        }
-
-        return String.format("INV%03d", highestNumber + 1);
     }
 }

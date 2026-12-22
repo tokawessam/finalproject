@@ -8,15 +8,24 @@ package Model;
  *
  * @author lenovo
  */
-
-
 public class DoctorUser extends User {
 
     private static final long serialVersionUID = 1L;
 
+    private String doctorId;
+
     public DoctorUser(String id, String username,
-                      String password, String name) {
+            String password, String name) {
+
         super(id, username, password, name);
+    }
+
+    public String getDoctorId() {
+        return doctorId;
+    }
+
+    public void setDoctorId(String doctorId) {
+        this.doctorId = doctorId;
     }
 
     @Override

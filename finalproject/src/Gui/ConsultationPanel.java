@@ -27,23 +27,25 @@ public class ConsultationPanel extends javax.swing.JPanel {
 
     private Model.Appointment selectedAppointment = null;
     private Service.QueueService queueSevice
-        = new Service.QueueService();
+            = new Service.QueueService();
+    private Service.ActivityLogService activityLogService
+            = new Service.ActivityLogService();
 
     /**
      * Creates new form ConsultationPanel
      */
-   public ConsultationPanel() {
-    initComponents();
+    public ConsultationPanel() {
+        initComponents();
 
-    loadAppointmentButton.setFocusable(false);
-    viewHistoryButton.setFocusable(false);
-    createPrescriptionButton.setFocusable(false);
-    requestTestButton.setFocusable(false);
-    completeConsultationButton.setFocusable(false);
-    backButton.setFocusable(false);
+        loadAppointmentButton.setFocusable(false);
+        viewHistoryButton.setFocusable(false);
+        createPrescriptionButton.setFocusable(false);
+        requestTestButton.setFocusable(false);
+        completeConsultationButton.setFocusable(false);
+        backButton.setFocusable(false);
 
-    loadAvailableAppointments();
-}
+        loadAvailableAppointments();
+    }
 
     private void loadAvailableAppointments() {
 
@@ -554,6 +556,15 @@ public class ConsultationPanel extends javax.swing.JPanel {
             );
             return;
         }
+        activityLogService.logActivity(
+                "Consultation Completed",
+                selectedAppointment.getPatient().getName()
+                + " (Appointment ID: "
+                + selectedAppointment.getAppointmentId()
+                + ", Doctor: "
+                + selectedAppointment.getDoctor().getName()
+                + ")"
+        );
 
         javax.swing.JOptionPane.showMessageDialog(
                 this,

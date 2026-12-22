@@ -10,10 +10,10 @@ package Gui;
  */
 public class AppointmentPanel extends javax.swing.JPanel {
 
-private Service.AppointmentService appointmentService;
-private Service.QueueService queueService;
-private Service.PatientService patientService;
-private Service.DoctorService doctorService;
+    private Service.AppointmentService appointmentService;
+    private Service.QueueService queueService;
+    private Service.PatientService patientService;
+    private Service.DoctorService doctorService;
 
     private String selectedPatientId = null;
     private String selectedPatientName = null;
@@ -22,66 +22,67 @@ private Service.DoctorService doctorService;
      * Creates new form AppointmentPanel
      */
     public AppointmentPanel() {
-    this(new Patterns.HospitalFacade());
-}
-
-public AppointmentPanel(Patterns.HospitalFacade facade) {
-
-    if (facade == null) {
-        throw new IllegalArgumentException(
-                "Hospital Facade cannot be null."
-        );
+        this(new Patterns.HospitalFacade());
     }
 
-    appointmentService = facade.getAppointmentService();
-    queueService = facade.getQueueService();
-    patientService = facade.getPatientService();
-    doctorService = facade.getDoctorService();
+    public AppointmentPanel(Patterns.HospitalFacade facade) {
 
-    initComponents();
-
-    System.out.println(
-            new java.io.File("appointments.dat").getAbsolutePath()
-    );
-
-    loadAppointments();
-
-    searchAppointmentField.getDocument().addDocumentListener(
-            new javax.swing.event.DocumentListener() {
-
-        @Override
-        public void insertUpdate(javax.swing.event.DocumentEvent e) {
-            searchAppointments();
+        if (facade == null) {
+            throw new IllegalArgumentException(
+                    "Hospital Facade cannot be null."
+            );
         }
 
-        @Override
-        public void removeUpdate(javax.swing.event.DocumentEvent e) {
-            searchAppointments();
-        }
+        appointmentService = facade.getAppointmentService();
+        queueService = facade.getQueueService();
+        patientService = facade.getPatientService();
+        doctorService = facade.getDoctorService();
 
-        @Override
-        public void changedUpdate(javax.swing.event.DocumentEvent e) {
-            searchAppointments();
-        }
-    });
-}
+        initComponents();
 
-  public void showPatientAppointments(String patientId, String patientName) {
+        System.out.println(
+                new java.io.File("appointments.dat").getAbsolutePath()
+        );
 
-    selectedPatientId = patientId;
-    selectedPatientName = patientName;
+        loadAppointments();
 
-    appointmentTitleLabel.setText(
-            "Appointments - " + patientName
-    );
+        searchAppointmentField.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
 
-    searchAppointmentField.setText("");
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                searchAppointments();
+            }
 
-    loadAppointments();
-}
-  public void loadAppointments() {
-    searchAppointments();
-}
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                searchAppointments();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                searchAppointments();
+            }
+        });
+    }
+
+    public void showPatientAppointments(String patientId, String patientName) {
+
+        selectedPatientId = patientId;
+        selectedPatientName = patientName;
+
+        appointmentTitleLabel.setText(
+                "Appointments - " + patientName
+        );
+
+        searchAppointmentField.setText("");
+
+        loadAppointments();
+    }
+
+    public void loadAppointments() {
+        searchAppointments();
+    }
 
     private void editSelectedAppointment() {
 
@@ -467,46 +468,66 @@ public AppointmentPanel(Patterns.HospitalFacade facade) {
             return;
         }
 
-        if (appointmentService.checkInAppointment(appointmentId)) {
-            String token = queueService.generateNextToken();
-
-            Model.QueueEntry queueEntry = new Model.QueueEntry(
-                    token,
-                    appointment.getPatient(),
-                    appointment.getDoctor(),
-                    Model.Priority.NORMAL
-            );
-
-            boolean addedToQueue = queueService.addToQueue(queueEntry);
-
-            if (!addedToQueue) {
-                javax.swing.JOptionPane.showMessageDialog(
+        // Select priority BEFORE checking in
+        Model.Priority selectedPriority
+                = (Model.Priority) javax.swing.JOptionPane.showInputDialog(
                         this,
-                        "Appointment checked in, but the patient could not be added to the queue.",
-                        "Queue Error",
-                        javax.swing.JOptionPane.ERROR_MESSAGE
+                        "Select the patient's queue priority:",
+                        "Patient Priority",
+                        javax.swing.JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        Model.Priority.values(),
+                        Model.Priority.NORMAL
                 );
-                loadAppointments();
-                return;
-            }
 
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Patient checked in successfully!",
-                    "Success",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE
-            );
+        // If cancelled, leave the appointment unchanged
+        if (selectedPriority == null) {
+            return;
+        }
 
-            loadAppointments();
-
-        } else {
+        // Check in only after priority has been selected
+        if (!appointmentService.checkInAppointment(appointmentId)) {
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Could not check in this appointment.",
                     "Error",
                     javax.swing.JOptionPane.ERROR_MESSAGE
             );
+            loadAppointments();
+            return;
         }
+
+        String token = queueService.generateNextToken();
+
+        Model.QueueEntry queueEntry = new Model.QueueEntry(
+                token,
+                appointment.getPatient(),
+                appointment.getDoctor(),
+                selectedPriority
+        );
+
+        boolean addedToQueue = queueService.addToQueue(queueEntry);
+
+        if (!addedToQueue) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Appointment checked in, but the patient could not be added to the queue.",
+                    "Queue Error",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+            loadAppointments();
+            return;
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                "Patient checked in successfully with priority: "
+                + selectedPriority,
+                "Success",
+                javax.swing.JOptionPane.INFORMATION_MESSAGE
+        );
+
+        loadAppointments();
 
     }//GEN-LAST:event_checkInAppointmentButtonActionPerformed
 

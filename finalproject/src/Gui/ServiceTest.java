@@ -83,27 +83,7 @@ PaymentService paymentService = new PaymentService();
                 "Cardiology",
                 300
         );
-
-        System.out.println(
-                "Add Doctor: "
-                + doctorService.addDoctor(doctor)
-        );
-
-        System.out.println(
-                "Find Doctor: "
-                + (doctorService.findDoctorById(doctor.getId()) != null)
-        );
-
-// =====================================
-// APPOINTMENT SERVICE TESTING
-// =====================================
-
-System.out.println("\n===== APPOINTMENT SERVICE TESTING =====");
-
-DoctorScheduleService scheduleService =
-        new DoctorScheduleService();
-
-// Create another patient
+        // Create another patient
 Patient patient2 = new Patient(
         "TEST_P2_" + testId,
         "Second Test Patient",
@@ -132,6 +112,44 @@ Doctor doctor3 = new Doctor(
         "Dermatology",
         250
 );
+
+
+        System.out.println(
+                "Add Doctor: "
+                + doctorService.addDoctor(doctor)
+        );
+
+        System.out.println(
+                "Find Doctor: "
+                + (doctorService.findDoctorById(doctor.getId()) != null)
+        );
+        // Add second patient
+System.out.println(
+        "Add Second Patient: "
+        + patientService.addPatient(patient2)
+);
+
+// Add second doctor
+System.out.println(
+        "Add Second Doctor: "
+        + doctorService.addDoctor(doctor2)
+);
+
+// Add third doctor
+System.out.println(
+        "Add Third Doctor: "
+        + doctorService.addDoctor(doctor3)
+);
+
+// =====================================
+// APPOINTMENT SERVICE TESTING
+// =====================================
+
+System.out.println("\n===== APPOINTMENT SERVICE TESTING =====");
+
+DoctorScheduleService scheduleService =
+        new DoctorScheduleService();
+
 
 // Choose a future date
 LocalDate testDate = LocalDate.now().plusDays(7);
@@ -567,8 +585,10 @@ System.out.println(
                 "TEST_A_" + testId,
                 patient,
                 doctor,
-                LocalDateTime.now().plusDays(1)
-        );
+LocalDateTime.of(
+        testDate,
+        java.time.LocalTime.of(15, 0)
+)        );
 
         System.out.println(
                 "Book Appointment: "
@@ -1311,7 +1331,7 @@ System.out.println("\n===== TEMPLATE METHOD TESTING =====");
 PatientService workflowPatientService = new PatientService();
 
 Patient workflowPatient = new Patient(
-        "TEST_P100",
+        "TEST_P100_" + testId,
         "Template Test Patient",
         "01012345678",
         "Alexandria",

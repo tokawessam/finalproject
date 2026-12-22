@@ -62,7 +62,7 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyPanel = new PharmacyPanel();
         billingPanel = new BillingPanel(hospitalFacade);
         reportsPanel = new ReportsPanel();
-
+ 
         userLabel.setText(
                 loggedInUser.getFullName()
                 + " | "

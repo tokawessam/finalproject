@@ -8,7 +8,6 @@ package Repository;
  *
  * @author lenovo
  */
-
 import java.io.*;
 import java.nio.file.*;
 import java.util.ArrayList;
@@ -35,8 +34,8 @@ public class FileRepository<T extends Serializable> {
                 Files.createDirectories(parent);
             }
 
-            try (ObjectOutputStream output =
-                    new ObjectOutputStream(
+            try (ObjectOutputStream output
+                    = new ObjectOutputStream(
                             new FileOutputStream(temporary.toFile()))) {
 
                 output.writeObject(new ArrayList<>(data));
@@ -77,11 +76,17 @@ public class FileRepository<T extends Serializable> {
             return new ArrayList<>();
         }
 
-        try (ObjectInputStream input =
-                new ObjectInputStream(
+        try (ObjectInputStream input
+                = new ObjectInputStream(
                         new FileInputStream(file))) {
 
             Object data = input.readObject();
+
+            if (!(data instanceof List<?>)) {
+                throw new IllegalStateException(
+                        "Invalid data format in file: " + fileName
+                );
+            }
 
             return (List<T>) data;
 
@@ -96,6 +101,12 @@ public class FileRepository<T extends Serializable> {
 
     public synchronized void add(T object) {
 
+        if (object == null) {
+            throw new IllegalArgumentException(
+                    "Cannot add a null object."
+            );
+        }
+
         List<T> data = findAll();
 
         data.add(object);
@@ -105,11 +116,17 @@ public class FileRepository<T extends Serializable> {
 
     public synchronized void delete(T object) {
 
+        if (object == null) {
+            throw new IllegalArgumentException(
+                    "Cannot delete a null object."
+            );
+        }
+
         List<T> data = findAll();
 
-        data.remove(object);
-
-        saveAll(data);
+        if (data.remove(object)) {
+            saveAll(data);
+        }
     }
 
     public synchronized void clear() {

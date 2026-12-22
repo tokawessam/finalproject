@@ -8,7 +8,6 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.Invoice;
 import Model.PaymentModel;
 import Repository.FileRepository;
@@ -28,78 +27,88 @@ public class PaymentService {
         invoiceService = new InvoiceService();
     }
 
-   public synchronized boolean makePayment(
-        String paymentId,
-        String invoiceId,
-        double amount,
-        String paymentMethod) {
+    public synchronized boolean makePayment(
+            String paymentId,
+            String invoiceId,
+            double amount,
+            String paymentMethod) {
 
-    if (paymentId == null || paymentId.trim().isEmpty()) {
-        return false;
-    }
-
-    if (invoiceId == null || invoiceId.trim().isEmpty()) {
-        return false;
-    }
-
-    if (amount <= 0 || !Double.isFinite(amount)) {
-        return false;
-    }
-
-    if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
-        return false;
-    }
-
-    if (findPaymentById(paymentId) != null) {
-        return false;
-    }
-
-    Invoice invoice = invoiceService.findInvoiceById(invoiceId);
-
-    if (invoice == null || amount > invoice.getRemainingBalance()) {
-        return false;
-    }
-
-    double oldPaidAmount = invoice.getPaidAmount();
-
-    PaymentModel payment = new PaymentModel(
-            paymentId,
-            invoiceId,
-            amount,
-            paymentMethod
-    );
-
-    try {
-
-        invoice.makePayment(amount);
-
-        if (!invoiceService.updateInvoice(invoice)) {
+        if (paymentId == null || paymentId.trim().isEmpty()) {
             return false;
         }
 
-        repository.add(payment);
+        if (invoiceId == null || invoiceId.trim().isEmpty()) {
+            return false;
+        }
 
-        return true;
+        if (amount <= 0 || !Double.isFinite(amount)) {
+            return false;
+        }
 
-    } catch (RuntimeException e) {
+        if (paymentMethod == null || paymentMethod.trim().isEmpty()) {
+            return false;
+        }
 
-        invoice.setPaidAmount(oldPaidAmount);
+        if (findPaymentById(paymentId) != null) {
+            return false;
+        }
 
-        invoiceService.updateInvoice(invoice);
+        Invoice invoice = invoiceService.findInvoiceById(invoiceId);
 
-        throw e;
+        if (invoice == null || amount > invoice.getRemainingBalance()) {
+            return false;
+        }
+
+        double oldPaidAmount = invoice.getPaidAmount();
+
+        PaymentModel payment = new PaymentModel(
+                paymentId,
+                invoiceId,
+                amount,
+                paymentMethod
+        );
+
+        try {
+
+            if (!invoice.makePayment(amount)) {
+                return false;
+            }
+
+            if (!invoiceService.updateInvoice(invoice)) {
+                invoice.setPaidAmount(oldPaidAmount);
+                return false;
+            }
+
+            repository.add(payment);
+
+            return true;
+
+        } catch (RuntimeException e) {
+
+            invoice.setPaidAmount(oldPaidAmount);
+
+            try {
+                invoiceService.updateInvoice(invoice);
+            } catch (RuntimeException rollbackException) {
+                e.addSuppressed(rollbackException);
+            }
+
+            throw e;
+        }
     }
-}
 
     public PaymentModel findPaymentById(String id) {
 
-        if (id == null) {
+        if (id == null || id.trim().isEmpty()) {
             return null;
         }
 
         for (PaymentModel payment : repository.findAll()) {
 
-            if (payment.getPaymentId().equals(id)) {
+            if (payment != null
+                    && payment.getPaymentId() != null
+                    && payment.getPaymentId().equals(id)) {
+
                 return payment;
             }
         }
@@ -115,9 +124,16 @@ public class PaymentService {
 
         List<PaymentModel> result = new ArrayList<>();
 
+        if (invoiceId == null || invoiceId.trim().isEmpty()) {
+            return result;
+        }
+
         for (PaymentModel payment : repository.findAll()) {
 
-            if (payment.getInvoiceId().equals(invoiceId)) {
+            if (payment != null
+                    && payment.getInvoiceId() != null
+                    && payment.getInvoiceId().equals(invoiceId)) {
+
                 result.add(payment);
             }
         }

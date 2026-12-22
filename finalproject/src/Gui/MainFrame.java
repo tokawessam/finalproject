@@ -28,8 +28,6 @@ public class MainFrame extends javax.swing.JFrame {
     private UserPanel userPanel;
     private Patterns.HospitalFacade hospitalFacade;
 
-  
-
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
     /**
@@ -50,7 +48,6 @@ public class MainFrame extends javax.swing.JFrame {
 
         initComponents();
 
-       
         patientPanel = new PatientPanel(hospitalFacade);
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
@@ -90,47 +87,48 @@ public class MainFrame extends javax.swing.JFrame {
 
     private void refreshDashboard() {
 
-    // Total Patients
-    patientsCountLabel.setText(
-            String.valueOf(
-                    hospitalFacade.getPatientService()
-                            .getAllPatients().size()
-            )
-    );
+        // Total Patients
+        patientsCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getPatientService()
+                                .getAllPatients().size()
+                )
+        );
 
-    // Total Doctors
-    doctorsCountLabel.setText(
-            String.valueOf(
-                    hospitalFacade.getDoctorService()
-                            .getAllDoctors().size()
-            )
-    );
+        // Total Doctors
+        doctorsCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getDoctorService()
+                                .getAllDoctors().size()
+                )
+        );
 
-    // Appointments Today
-    long appointmentsToday =
-            hospitalFacade.getAppointmentService()
-                    .getAllAppointments()
-                    .stream()
-                    .filter(appointment
-                            -> appointment.getDateTime() != null
-                            && appointment.getDateTime()
-                                    .toLocalDate()
-                                    .equals(java.time.LocalDate.now())
-                    )
-                    .count();
+        // Appointments Today
+        long appointmentsToday
+                = hospitalFacade.getAppointmentService()
+                        .getAllAppointments()
+                        .stream()
+                        .filter(appointment
+                                -> appointment != null
+                                && appointment.getDateTime() != null
+                                && appointment.getDateTime()
+                                        .toLocalDate()
+                                        .equals(java.time.LocalDate.now())
+                        )
+                        .count();
 
-    appointmentsCountLabel.setText(
-            String.valueOf(appointmentsToday)
-    );
+        appointmentsCountLabel.setText(
+                String.valueOf(appointmentsToday)
+        );
 
-    // Pending Payments
-    paymentsCountLabel.setText(
-            String.valueOf(
-                    hospitalFacade.getInvoiceService()
-                            .getUnpaidInvoices().size()
-            )
-    );
-}
+        // Pending Payments
+        paymentsCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getInvoiceService()
+                                .getUnpaidInvoices().size()
+                )
+        );
+    }
 
     private void showPatientPanel() {
 

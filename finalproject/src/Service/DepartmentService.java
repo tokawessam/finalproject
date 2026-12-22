@@ -2,22 +2,30 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+
+
 package Service;
 
-/**
- *
- * @author lenovo
- */
 import Model.Department;
+import Repository.Repository;
 import Repository.FileRepository;
 import java.util.List;
 
 public class DepartmentService {
 
-    private FileRepository<Department> repository;
+    private final Repository<Department> repository;
 
     public DepartmentService() {
-        repository = new FileRepository<>("departments.dat");
+        this(new FileRepository<>("departments.dat"));
+    }
+
+    public DepartmentService(Repository<Department> repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException(
+                    "Repository cannot be null."
+            );
+        }
+        this.repository = repository;
     }
 
     public boolean addDepartment(Department department) {

@@ -27,6 +27,7 @@ public class MainFrame extends javax.swing.JFrame {
     private ReportsPanel reportsPanel;
     private UserPanel userPanel;
     private Patterns.HospitalFacade hospitalFacade;
+    private Patterns.DashboardObserver dashboardObserver;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -59,7 +60,12 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyPanel = new PharmacyPanel();
         billingPanel = new BillingPanel(hospitalFacade);
         reportsPanel = new ReportsPanel();
+        dashboardObserver =
+        new Patterns.DashboardObserver(this::refreshDashboard);
 
+hospitalFacade.addQueueObserver(dashboardObserver);
+
+ 
         userLabel.setText(
                 loggedInUser.getFullName()
                 + " | "

@@ -28,6 +28,10 @@ public class MainFrame extends javax.swing.JFrame {
     private UserPanel userPanel;
     private Patterns.HospitalFacade hospitalFacade;
     private Patterns.DashboardObserver dashboardObserver;
+    private Service.DoctorScheduleService doctorScheduleService
+            = new Service.DoctorScheduleService();
+    private Service.ActivityLogService activityLogService
+            = new Service.ActivityLogService();
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
 
@@ -60,12 +64,11 @@ public class MainFrame extends javax.swing.JFrame {
         pharmacyPanel = new PharmacyPanel();
         billingPanel = new BillingPanel(hospitalFacade);
         reportsPanel = new ReportsPanel();
-        dashboardObserver =
-        new Patterns.DashboardObserver(this::refreshDashboard);
+        dashboardObserver
+                = new Patterns.DashboardObserver(this::refreshDashboard);
 
-hospitalFacade.addQueueObserver(dashboardObserver);
+        hospitalFacade.addQueueObserver(dashboardObserver);
 
- 
         userLabel.setText(
                 loggedInUser.getFullName()
                 + " | "
@@ -190,6 +193,76 @@ hospitalFacade.addQueueObserver(dashboardObserver);
                                 .getLowStockMedications().size()
                 )
         );
+
+        lowStockCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getPharmacyService()
+                                .getLowStockMedications().size()
+                )
+        );
+
+        // Doctor Schedules
+        javax.swing.table.DefaultTableModel scheduleModel
+                = new javax.swing.table.DefaultTableModel(
+                        new Object[]{"Doctor", "Day", "Start Time", "End Time"}, 0
+                ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        java.util.List<Model.DoctorSchedule> schedules
+                = doctorScheduleService.getAllSchedules();
+
+        for (Model.DoctorSchedule schedule : schedules) {
+
+            for (Model.Doctor doctor
+                    : hospitalFacade.getDoctorService().getAllDoctors()) {
+
+                if (doctor.getId().equals(schedule.getDoctorId())) {
+
+                    scheduleModel.addRow(new Object[]{
+                        doctor.getName(),
+                        schedule.getDay(),
+                        schedule.getStartTime(),
+                        schedule.getEndTime()
+                    });
+
+                    break;
+                }
+            }
+        }
+
+        doctorSchedulesTable.setModel(scheduleModel);
+
+        // Recent Activity
+        javax.swing.table.DefaultTableModel activityModel
+                = new javax.swing.table.DefaultTableModel(
+                        new Object[]{"Activity", "Date", "Details"}, 0
+                ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        java.util.List<Model.ActivityLog> activities
+                = activityLogService.getRecentActivities();
+
+        for (Model.ActivityLog activity : activities) {
+
+            activityModel.addRow(new Object[]{
+                activity.getActivity(),
+                activity.getDateTime().toLocalDate().toString()
+                + " "
+                + activity.getDateTime().toLocalTime()
+                .withSecond(0).withNano(0),
+                activity.getDetails()
+            });
+        }
+
+        recentActivityTable.setModel(activityModel);
 
     }
 
@@ -513,6 +586,16 @@ hospitalFacade.addQueueObserver(dashboardObserver);
         LowStock = new javax.swing.JPanel();
         lowStockTitleLabel = new javax.swing.JLabel();
         lowStockCountLabel = new javax.swing.JLabel();
+        doctorSchedulesPanel = new javax.swing.JPanel();
+        doctorSchedulesTitleLabel = new javax.swing.JLabel();
+        doctorSchedulesDataLabel = new javax.swing.JLabel();
+        doctorSchedulesScrollPane = new javax.swing.JScrollPane();
+        doctorSchedulesTable = new javax.swing.JTable();
+        recentActivityPanel = new javax.swing.JPanel();
+        recentActivityTitleLabel = new javax.swing.JLabel();
+        recentActivityDataLabel = new javax.swing.JLabel();
+        recentActivityScrollPane = new javax.swing.JScrollPane();
+        recentActivityTable = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Smart Hospital Management System");
@@ -886,6 +969,80 @@ hospitalFacade.addQueueObserver(dashboardObserver);
 
         dashboardPanel.add(LowStock, new org.netbeans.lib.awtextra.AbsoluteConstraints(648, 380, -1, -1));
 
+        doctorSchedulesPanel.setBackground(new java.awt.Color(255, 255, 255));
+        doctorSchedulesPanel.setPreferredSize(new java.awt.Dimension(440, 108));
+        doctorSchedulesPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        doctorSchedulesTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        doctorSchedulesTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        doctorSchedulesTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        doctorSchedulesTitleLabel.setText("DOCTOR SCHEDULES ");
+        doctorSchedulesTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        doctorSchedulesPanel.add(doctorSchedulesTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 420, 25));
+
+        doctorSchedulesDataLabel.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        doctorSchedulesDataLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        doctorSchedulesDataLabel.setText("Loading schedules... ");
+        doctorSchedulesPanel.add(doctorSchedulesDataLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 420, 68));
+
+        doctorSchedulesScrollPane.setPreferredSize(new java.awt.Dimension(420, 90));
+
+        doctorSchedulesTable.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        doctorSchedulesTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Doctor", "Day", "Start Time", "End Time"
+            }
+        ));
+        doctorSchedulesTable.setEnabled(false);
+        doctorSchedulesScrollPane.setViewportView(doctorSchedulesTable);
+
+        doctorSchedulesPanel.add(doctorSchedulesScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
+
+        dashboardPanel.add(doctorSchedulesPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 510, 440, 108));
+
+        recentActivityPanel.setBackground(new java.awt.Color(255, 255, 255));
+        recentActivityPanel.setPreferredSize(new java.awt.Dimension(440, 108));
+        recentActivityPanel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        recentActivityTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        recentActivityTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        recentActivityTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        recentActivityTitleLabel.setText("RECENT ACTIVITY ");
+        recentActivityTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        recentActivityPanel.add(recentActivityTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 5, 420, 25));
+
+        recentActivityDataLabel.setFont(new java.awt.Font("Arial", 0, 11)); // NOI18N
+        recentActivityDataLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        recentActivityDataLabel.setText("No recent activity ");
+        recentActivityPanel.add(recentActivityDataLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 32, 420, 68));
+
+        recentActivityScrollPane.setPreferredSize(new java.awt.Dimension(420, 90));
+
+        recentActivityTable.setFont(new java.awt.Font("Arial", 0, 12)); // NOI18N
+        recentActivityTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
+            },
+            new String [] {
+                "Activity", "Date", "Details"
+            }
+        ));
+        recentActivityTable.setEnabled(false);
+        recentActivityScrollPane.setViewportView(recentActivityTable);
+
+        recentActivityPanel.add(recentActivityScrollPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 10, -1, -1));
+
+        dashboardPanel.add(recentActivityPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(512, 510, 440, 108));
+
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
         contentPanel.setLayout(contentPanelLayout);
         contentPanelLayout.setHorizontalGroup(
@@ -1037,6 +1194,11 @@ hospitalFacade.addQueueObserver(dashboardObserver);
     private javax.swing.JPanel dashboardPanel;
     private javax.swing.JLabel dashboardTitle;
     private javax.swing.JButton departmentsButton;
+    private javax.swing.JLabel doctorSchedulesDataLabel;
+    private javax.swing.JPanel doctorSchedulesPanel;
+    private javax.swing.JScrollPane doctorSchedulesScrollPane;
+    private javax.swing.JTable doctorSchedulesTable;
+    private javax.swing.JLabel doctorSchedulesTitleLabel;
     private javax.swing.JButton doctorsButton;
     private javax.swing.JLabel doctorsCountLabel;
     private javax.swing.JLabel doctorsTitleLabel;
@@ -1055,6 +1217,11 @@ hospitalFacade.addQueueObserver(dashboardObserver);
     private javax.swing.JLabel paymentsTitleLabel;
     private javax.swing.JButton pharmacyButton;
     private javax.swing.JButton queueButton;
+    private javax.swing.JLabel recentActivityDataLabel;
+    private javax.swing.JPanel recentActivityPanel;
+    private javax.swing.JScrollPane recentActivityScrollPane;
+    private javax.swing.JTable recentActivityTable;
+    private javax.swing.JLabel recentActivityTitleLabel;
     private javax.swing.JButton reportsButton;
     private javax.swing.JLabel revenueCountLabel;
     private javax.swing.JLabel revenueTitleLabel;

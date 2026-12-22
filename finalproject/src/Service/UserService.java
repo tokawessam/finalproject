@@ -6,17 +6,25 @@ package Service;
 
 import Model.*;
 import Patterns.*;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.List;
 
 public class UserService {
 
-    private FileRepository<User> repository;
+   private final Repository<User> repository;
 
-    public UserService() {
-        repository = new FileRepository<>("users.dat");
+public UserService() {
+    this(new FileRepository<>("users.dat"));
+}
+
+public UserService(Repository<User> repository) {
+    if (repository == null) {
+        throw new IllegalArgumentException("Repository cannot be null.");
     }
+    this.repository = repository;
+}
 
     // Create the correct factory according to the selected role
     private UserFactory getFactory(String role) {

@@ -1257,7 +1257,10 @@ Patient observerPatient = new Patient("OBSERVER_PATIENT_" + testId," Mohamed", "
 QueueService observerQueue = new QueueService();
 
 DashboardObserver dashboard =
-        new DashboardObserver(() -> {});
+        new DashboardObserver(
+                () -> System.out.println("Dashboard refresh requested!")
+        );
+
 
 observerQueue.addObserver(dashboard);
 
@@ -1280,6 +1283,19 @@ if (calledEntry != null) {
     System.out.println("Patient Called: "
             + calledEntry.getPatient().getName());
 }
+// Start Service
+boolean started = observerQueue.startService(
+        observerEntry.getToken()
+);
+
+System.out.println("Service Started: " + started);
+
+// Complete Service
+boolean completed = observerQueue.completeService(
+        observerEntry.getToken()
+);
+
+System.out.println("Service Completed: " + completed);
 
 System.out.println("\n===== OBSERVER TEST COMPLETED =====");
 

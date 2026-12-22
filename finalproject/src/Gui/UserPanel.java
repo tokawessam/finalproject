@@ -23,6 +23,23 @@ public class UserPanel extends javax.swing.JPanel {
      */
     public UserPanel() {
         initComponents();
+
+        doctorLabel.setVisible(false);
+        doctorBox.setVisible(false);
+
+        roleBox.addActionListener(evt -> {
+            boolean isDoctor = "Doctor".equals(
+                    roleBox.getSelectedItem()
+            );
+
+            doctorLabel.setVisible(isDoctor);
+            doctorBox.setVisible(isDoctor);
+
+            if (isDoctor) {
+                loadAvailableDoctors();
+            }
+        });
+
         loadUsers();
     }
 
@@ -286,7 +303,6 @@ public class UserPanel extends javax.swing.JPanel {
         doctorBox.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
         doctorBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         doctorBox.setPreferredSize(new java.awt.Dimension(250, 30));
-        doctorBox.addActionListener(this::doctorBoxActionPerformed);
         add(doctorBox, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 310, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 
@@ -372,20 +388,6 @@ public class UserPanel extends javax.swing.JPanel {
         // TODO add your handling code here:
         deleteUser();
     }//GEN-LAST:event_deleteButtonActionPerformed
-
-    private void doctorBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doctorBoxActionPerformed
-        // TODO add your handling code here:
-        boolean isDoctor = "Doctor".equals(
-                roleBox.getSelectedItem().toString()
-        );
-
-        doctorLabel.setVisible(isDoctor);
-        doctorBox.setVisible(isDoctor);
-
-        if (isDoctor) {
-            loadAvailableDoctors();
-        }
-    }//GEN-LAST:event_doctorBoxActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

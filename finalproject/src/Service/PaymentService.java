@@ -10,6 +10,7 @@ package Service;
  */
 import Model.Invoice;
 import Model.PaymentModel;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -17,15 +18,26 @@ import java.util.List;
 
 public class PaymentService {
 
-    private FileRepository<PaymentModel> repository;
-    private InvoiceService invoiceService;
+   private final Repository<PaymentModel> repository;
+private final InvoiceService invoiceService;
 
-    public PaymentService() {
+public PaymentService() {
+    this(new FileRepository<>("payments.dat"), new InvoiceService());
+}
 
-        repository = new FileRepository<>("payments.dat");
+public PaymentService(
+        Repository<PaymentModel> repository,
+        InvoiceService invoiceService) {
 
-        invoiceService = new InvoiceService();
+    if (repository == null || invoiceService == null) {
+        throw new IllegalArgumentException(
+                "Dependencies cannot be null."
+        );
     }
+
+    this.repository = repository;
+    this.invoiceService = invoiceService;
+}
 
     public synchronized boolean makePayment(
             String paymentId,

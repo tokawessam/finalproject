@@ -35,6 +35,10 @@ public class DoctorScheduleService {
         return result;
     }
 
+    public List<DoctorSchedule> getAllSchedules() {
+        return repository.findAll();
+    }
+
     // Find a doctor's schedule for a specific day
     public DoctorSchedule findSchedule(String doctorId, String day) {
 

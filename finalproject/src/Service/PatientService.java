@@ -9,17 +9,33 @@ package Service;
  * @author lenovo
  */
 import Model.Patient;
+import Repository.Repository;
 import Repository.FileRepository;
 import java.util.List;
 
 public class PatientService {
 
+<<<<<<< HEAD
     private FileRepository<Patient> repository;
     private ActivityLogService activityLogService
             = new ActivityLogService();
+=======
+    private final Repository<Patient> repository;
+>>>>>>> 82029ee8980accddfb4f6821d5879d3ff9b83e69
 
     public PatientService() {
-        repository = new FileRepository<>("patients.dat");
+        this(new FileRepository<>("patients.dat"));
+    }
+
+    public PatientService(Repository<Patient> repository) {
+
+        if (repository == null) {
+            throw new IllegalArgumentException(
+                    "Repository cannot be null."
+            );
+        }
+
+        this.repository = repository;
     }
 
     public boolean addPatient(Patient patient) {

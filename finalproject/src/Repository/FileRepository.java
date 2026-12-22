@@ -13,7 +13,8 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FileRepository<T extends Serializable> {
+public class FileRepository<T extends Serializable>
+        implements Repository<T> {
 
     private final String fileName;
 

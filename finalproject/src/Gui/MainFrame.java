@@ -128,6 +128,63 @@ public class MainFrame extends javax.swing.JFrame {
                                 .getUnpaidInvoices().size()
                 )
         );
+        // Waiting Patients
+        waitingCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getQueueService()
+                                .getWaitingPatients().size()
+                )
+        );
+        // Completed Consultations
+        long completedConsultations
+                = hospitalFacade.getAppointmentService()
+                        .getAllAppointments()
+                        .stream()
+                        .filter(appointment
+                                -> appointment != null
+                                && appointment.getStatus()
+                                == Model.AppointmentStatus.COMPLETED
+                        )
+                        .count();
+
+        completedCountLabel.setText(
+                String.valueOf(completedConsultations)
+        );
+        // Cancelled Appointments
+        long cancelledAppointments
+                = hospitalFacade.getAppointmentService()
+                        .getAllAppointments()
+                        .stream()
+                        .filter(appointment
+                                -> appointment != null
+                                && appointment.getStatus()
+                                == Model.AppointmentStatus.CANCELLED
+                        )
+                        .count();
+
+        cancellationsCountLabel.setText(
+                String.valueOf(cancelledAppointments)
+        );
+        // Total Revenue
+        double totalRevenue
+                = hospitalFacade.getPaymentService()
+                        .getAllPayments()
+                        .stream()
+                        .filter(payment -> payment != null)
+                        .mapToDouble(Model.PaymentModel::getAmount)
+                        .sum();
+
+        revenueCountLabel.setText(
+                String.format(java.util.Locale.US, "EGP %.2f", totalRevenue)
+        );
+        // Low-Stock Medications
+        lowStockCountLabel.setText(
+                String.valueOf(
+                        hospitalFacade.getPharmacyService()
+                                .getLowStockMedications().size()
+                )
+        );
+
     }
 
     private void showPatientPanel() {
@@ -426,15 +483,30 @@ public class MainFrame extends javax.swing.JFrame {
         patientsCard = new javax.swing.JPanel();
         patientsTitleLabel = new javax.swing.JLabel();
         patientsCountLabel = new javax.swing.JLabel();
-        Payments = new javax.swing.JPanel();
-        paymentsTitleLabel = new javax.swing.JLabel();
-        paymentsCountLabel = new javax.swing.JLabel();
         Doctors = new javax.swing.JPanel();
         doctorsTitleLabel = new javax.swing.JLabel();
         doctorsCountLabel = new javax.swing.JLabel();
         Appointments = new javax.swing.JPanel();
         appointmentsTitleLabel = new javax.swing.JLabel();
         appointmentsCountLabel = new javax.swing.JLabel();
+        Payments = new javax.swing.JPanel();
+        paymentsTitleLabel = new javax.swing.JLabel();
+        paymentsCountLabel = new javax.swing.JLabel();
+        Waiting = new javax.swing.JPanel();
+        waitingTitleLabel = new javax.swing.JLabel();
+        waitingCountLabel = new javax.swing.JLabel();
+        Completed = new javax.swing.JPanel();
+        completedTitleLabel = new javax.swing.JLabel();
+        completedCountLabel = new javax.swing.JLabel();
+        Cancellations = new javax.swing.JPanel();
+        cancellationsTitleLabel = new javax.swing.JLabel();
+        cancellationsCountLabel = new javax.swing.JLabel();
+        Revenue = new javax.swing.JPanel();
+        revenueTitleLabel = new javax.swing.JLabel();
+        revenueCountLabel = new javax.swing.JLabel();
+        LowStock = new javax.swing.JPanel();
+        lowStockTitleLabel = new javax.swing.JLabel();
+        lowStockCountLabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Smart Hospital Management System");
@@ -619,7 +691,7 @@ public class MainFrame extends javax.swing.JFrame {
 
         patientsCard.setBackground(new java.awt.Color(255, 255, 255));
         patientsCard.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        patientsCard.setPreferredSize(new java.awt.Dimension(420, 190));
+        patientsCard.setPreferredSize(new java.awt.Dimension(290, 120));
         patientsCard.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         patientsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
@@ -627,42 +699,21 @@ public class MainFrame extends javax.swing.JFrame {
         patientsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         patientsTitleLabel.setText("\tTotal Patients");
         patientsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        patientsCard.add(patientsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 15, 418, -1));
+        patientsCard.add(patientsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
 
         patientsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
         patientsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
         patientsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         patientsCountLabel.setText("0");
         patientsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
-        patientsCard.add(patientsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 418, -1));
+        patientsCard.add(patientsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
 
         dashboardPanel.add(patientsCard, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 100, -1, -1));
-
-        Payments.setBackground(new java.awt.Color(255, 255, 255));
-        Payments.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
-        Payments.setPreferredSize(new java.awt.Dimension(420, 190));
-        Payments.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        paymentsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
-        paymentsTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
-        paymentsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        paymentsTitleLabel.setText("Pending Payments");
-        paymentsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        Payments.add(paymentsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 15, 418, -1));
-
-        paymentsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
-        paymentsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
-        paymentsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        paymentsCountLabel.setText("0");
-        paymentsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
-        Payments.add(paymentsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 418, -1));
-
-        dashboardPanel.add(Payments, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 350, -1, -1));
 
         Doctors.setBackground(new java.awt.Color(255, 255, 255));
         Doctors.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         Doctors.setToolTipText("Total Doctors");
-        Doctors.setPreferredSize(new java.awt.Dimension(420, 190));
+        Doctors.setPreferredSize(new java.awt.Dimension(290, 120));
         Doctors.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         doctorsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
@@ -670,21 +721,21 @@ public class MainFrame extends javax.swing.JFrame {
         doctorsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         doctorsTitleLabel.setText("Total Doctors");
         doctorsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        Doctors.add(doctorsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 15, 418, -1));
+        Doctors.add(doctorsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
 
         doctorsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
         doctorsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
         doctorsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         doctorsCountLabel.setText("0");
         doctorsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
-        Doctors.add(doctorsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 418, -1));
+        Doctors.add(doctorsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
 
-        dashboardPanel.add(Doctors, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 100, -1, -1));
+        dashboardPanel.add(Doctors, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 100, -1, -1));
 
         Appointments.setBackground(new java.awt.Color(255, 255, 255));
         Appointments.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
         Appointments.setToolTipText("Appointments Today");
-        Appointments.setPreferredSize(new java.awt.Dimension(420, 190));
+        Appointments.setPreferredSize(new java.awt.Dimension(290, 120));
         Appointments.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         appointmentsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
@@ -692,16 +743,142 @@ public class MainFrame extends javax.swing.JFrame {
         appointmentsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         appointmentsTitleLabel.setText(" Appointments Today");
         appointmentsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
-        Appointments.add(appointmentsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 15, 421, -1));
+        Appointments.add(appointmentsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
 
         appointmentsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
         appointmentsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
         appointmentsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         appointmentsCountLabel.setText("0");
         appointmentsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
-        Appointments.add(appointmentsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 100, 415, -1));
+        Appointments.add(appointmentsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
 
-        dashboardPanel.add(Appointments, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 350, -1, -1));
+        dashboardPanel.add(Appointments, new org.netbeans.lib.awtextra.AbsoluteConstraints(648, 100, -1, -1));
+
+        Payments.setBackground(new java.awt.Color(255, 255, 255));
+        Payments.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        Payments.setPreferredSize(new java.awt.Dimension(290, 120));
+        Payments.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        paymentsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        paymentsTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        paymentsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        paymentsTitleLabel.setText("Pending Payments");
+        paymentsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        Payments.add(paymentsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        paymentsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        paymentsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        paymentsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        paymentsCountLabel.setText("0");
+        paymentsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        Payments.add(paymentsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
+
+        dashboardPanel.add(Payments, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 240, -1, -1));
+
+        Waiting.setBackground(new java.awt.Color(255, 255, 255));
+        Waiting.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        Waiting.setPreferredSize(new java.awt.Dimension(290, 120));
+        Waiting.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        waitingTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        waitingTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        waitingTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        waitingTitleLabel.setText("Waiting Patients");
+        waitingTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        Waiting.add(waitingTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        waitingCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        waitingCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        waitingCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        waitingCountLabel.setText("0");
+        waitingCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        Waiting.add(waitingCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
+
+        dashboardPanel.add(Waiting, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 240, -1, -1));
+
+        Completed.setBackground(new java.awt.Color(255, 255, 255));
+        Completed.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        Completed.setPreferredSize(new java.awt.Dimension(290, 120));
+        Completed.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        completedTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        completedTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        completedTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        completedTitleLabel.setText("Completed Consultations");
+        completedTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        Completed.add(completedTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        completedCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        completedCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        completedCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        completedCountLabel.setText("0");
+        completedCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        Completed.add(completedCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
+
+        dashboardPanel.add(Completed, new org.netbeans.lib.awtextra.AbsoluteConstraints(648, 240, -1, -1));
+
+        Cancellations.setBackground(new java.awt.Color(255, 255, 255));
+        Cancellations.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        Cancellations.setPreferredSize(new java.awt.Dimension(290, 120));
+        Cancellations.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        cancellationsTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        cancellationsTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        cancellationsTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        cancellationsTitleLabel.setText("Cancelled Appointments");
+        cancellationsTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        Cancellations.add(cancellationsTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        cancellationsCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        cancellationsCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        cancellationsCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        cancellationsCountLabel.setText("0");
+        cancellationsCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        Cancellations.add(cancellationsCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 30));
+
+        dashboardPanel.add(Cancellations, new org.netbeans.lib.awtextra.AbsoluteConstraints(32, 380, -1, -1));
+
+        Revenue.setBackground(new java.awt.Color(255, 255, 255));
+        Revenue.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        Revenue.setPreferredSize(new java.awt.Dimension(290, 120));
+        Revenue.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        revenueTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        revenueTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        revenueTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        revenueTitleLabel.setText("Total Revenue\t");
+        revenueTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        Revenue.add(revenueTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        revenueCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        revenueCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        revenueCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        revenueCountLabel.setText("0");
+        revenueCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        Revenue.add(revenueCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
+
+        dashboardPanel.add(Revenue, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 380, -1, -1));
+
+        LowStock.setBackground(new java.awt.Color(255, 255, 255));
+        LowStock.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 1, 1, 1));
+        LowStock.setPreferredSize(new java.awt.Dimension(290, 120));
+        LowStock.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lowStockTitleLabel.setFont(new java.awt.Font("Arial", 1, 18)); // NOI18N
+        lowStockTitleLabel.setForeground(new java.awt.Color(102, 102, 102));
+        lowStockTitleLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lowStockTitleLabel.setText("Low-Stock Medications");
+        lowStockTitleLabel.setPreferredSize(new java.awt.Dimension(300, 35));
+        LowStock.add(lowStockTitleLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 12, 280, 30));
+
+        lowStockCountLabel.setBackground(new java.awt.Color(25, 55, 85));
+        lowStockCountLabel.setFont(new java.awt.Font("Arial", 1, 30)); // NOI18N
+        lowStockCountLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lowStockCountLabel.setText("0");
+        lowStockCountLabel.setPreferredSize(new java.awt.Dimension(150, 55));
+        LowStock.add(lowStockCountLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(5, 55, 280, 40));
+
+        dashboardPanel.add(LowStock, new org.netbeans.lib.awtextra.AbsoluteConstraints(648, 380, -1, -1));
 
         javax.swing.GroupLayout contentPanelLayout = new javax.swing.GroupLayout(contentPanel);
         contentPanel.setLayout(contentPanelLayout);
@@ -833,12 +1010,21 @@ public class MainFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel Appointments;
+    private javax.swing.JPanel Cancellations;
+    private javax.swing.JPanel Completed;
     private javax.swing.JPanel Doctors;
+    private javax.swing.JPanel LowStock;
     private javax.swing.JPanel Payments;
+    private javax.swing.JPanel Revenue;
+    private javax.swing.JPanel Waiting;
     private javax.swing.JButton appointmentsButton;
     private javax.swing.JLabel appointmentsCountLabel;
     private javax.swing.JLabel appointmentsTitleLabel;
     private javax.swing.JButton billingButton;
+    private javax.swing.JLabel cancellationsCountLabel;
+    private javax.swing.JLabel cancellationsTitleLabel;
+    private javax.swing.JLabel completedCountLabel;
+    private javax.swing.JLabel completedTitleLabel;
     private javax.swing.JButton consultationButton;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JButton dashboardButton;
@@ -852,6 +1038,8 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JLabel headerTitle;
     private javax.swing.JLabel hospitalTitleLabel;
     private javax.swing.JButton logoutButton;
+    private javax.swing.JLabel lowStockCountLabel;
+    private javax.swing.JLabel lowStockTitleLabel;
     private javax.swing.JButton medicalRecordsButton;
     private javax.swing.JButton patientsButton;
     private javax.swing.JPanel patientsCard;
@@ -862,8 +1050,12 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JButton pharmacyButton;
     private javax.swing.JButton queueButton;
     private javax.swing.JButton reportsButton;
+    private javax.swing.JLabel revenueCountLabel;
+    private javax.swing.JLabel revenueTitleLabel;
     private javax.swing.JPanel sidebarPanel;
     private javax.swing.JLabel userLabel;
     private javax.swing.JButton usersButton;
+    private javax.swing.JLabel waitingCountLabel;
+    private javax.swing.JLabel waitingTitleLabel;
     // End of variables declaration//GEN-END:variables
 }

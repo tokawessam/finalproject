@@ -9,6 +9,7 @@ package Service;
  * @author lenovo
  */
 import Model.Prescription;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -16,12 +17,18 @@ import java.util.List;
 
 public class PrescriptionService {
 
-    private FileRepository<Prescription> repository;
+    private final Repository<Prescription> repository;
 
-    public PrescriptionService() {
-        repository = new FileRepository<>("prescriptions.dat");
+public PrescriptionService() {
+    this(new FileRepository<>("prescriptions.dat"));
+}
+
+public PrescriptionService(Repository<Prescription> repository) {
+    if (repository == null) {
+        throw new IllegalArgumentException("Repository cannot be null.");
     }
-
+    this.repository = repository;
+}
     public boolean addPrescription(Prescription prescription) {
 
         if (prescription == null

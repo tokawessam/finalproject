@@ -13,18 +13,18 @@ import java.util.List;
 
 public class UserService {
 
-   private final Repository<User> repository;
+    private final Repository<User> repository;
 
-public UserService() {
-    this(new FileRepository<>("users.dat"));
-}
-
-public UserService(Repository<User> repository) {
-    if (repository == null) {
-        throw new IllegalArgumentException("Repository cannot be null.");
+    public UserService() {
+        this(new FileRepository<>("users.dat"));
     }
-    this.repository = repository;
-}
+
+    public UserService(Repository<User> repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("Repository cannot be null.");
+        }
+        this.repository = repository;
+    }
 
     // Create the correct factory according to the selected role
     private UserFactory getFactory(String role) {
@@ -72,7 +72,7 @@ public UserService(Repository<User> repository) {
         return normalized;
     }
 
-    // Register a new user
+    // Register a new user without a linked doctor record.
     public boolean addUser(
             String id,
             String username,
@@ -80,10 +80,21 @@ public UserService(Repository<User> repository) {
             String fullName,
             String role) {
 
+        return addUser(id, username, password, fullName, role, null);
+    }
+
+// Register a user, optionally linking a doctor account to a Doctor record.
+    public boolean addUser(
+            String id,
+            String username,
+            String password,
+            String fullName,
+            String role,
+            String doctorId) {
+
         if (id == null || username == null
                 || password == null || fullName == null
                 || role == null) {
-
             return false;
         }
 
@@ -91,15 +102,11 @@ public UserService(Repository<User> repository) {
                 || username.trim().isEmpty()
                 || password.isEmpty()
                 || fullName.trim().isEmpty()) {
-
             return false;
         }
 
-        if (findUserByUsername(username) != null) {
-            return false;
-        }
-
-        if (findUserById(id) != null) {
+        if (findUserByUsername(username) != null
+                || findUserById(id) != null) {
             return false;
         }
 
@@ -116,13 +123,22 @@ public UserService(Repository<User> repository) {
                 fullName.trim()
         );
 
-       if (user == null) {
-    return false;
-}
+        if (user == null) {
+            return false;
+        }
 
-repository.add(user);
+        if (doctorId != null && !doctorId.trim().isEmpty()) {
 
-return true;
+            if (!(user instanceof DoctorUser)) {
+                return false;
+            }
+
+            ((DoctorUser) user).setDoctorId(doctorId.trim());
+        }
+
+        repository.add(user);
+
+        return true;
     }
 
     // Find user by username
@@ -203,7 +219,6 @@ return true;
         return repository.findAll();
     }
 
-    
     // Delete user
     public boolean deleteUser(String userId) {
 

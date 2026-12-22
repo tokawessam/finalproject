@@ -5,6 +5,7 @@
 package Service;
 
 import Model.MedicalTest;
+import Repository.Repository;
 import Repository.FileRepository;
 import java.util.List;
 
@@ -14,11 +15,18 @@ import java.util.List;
  */
 public class MedicalTestService {
 
-    private final FileRepository<MedicalTest> repository;
+  private final Repository<MedicalTest> repository;
 
-    public MedicalTestService() {
-        repository = new FileRepository<>("medical_tests.dat");
+public MedicalTestService() {
+    this(new FileRepository<>("medical_tests.dat"));
+}
+
+public MedicalTestService(Repository<MedicalTest> repository) {
+    if (repository == null) {
+        throw new IllegalArgumentException("Repository cannot be null.");
     }
+    this.repository = repository;
+}
 
     public boolean addTestRequest(MedicalTest test) {
 

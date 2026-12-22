@@ -17,33 +17,25 @@ import java.util.function.Consumer;
 
 public class AppointmentService {
 
-<<<<<<< HEAD
-    private FileRepository<Appointment> repository;
+    private final Repository<Appointment> repository;
+
     private ActivityLogService activityLogService
             = new ActivityLogService();
-=======
-   private final Repository<Appointment> repository;
->>>>>>> 82029ee8980accddfb4f6821d5879d3ff9b83e69
 
-private DoctorScheduleService scheduleService =
-        new DoctorScheduleService();
+    private DoctorScheduleService scheduleService
+            = new DoctorScheduleService();
 
-public AppointmentService() {
-    this(new FileRepository<>("appointments.dat"));
-}
-
-public AppointmentService(Repository<Appointment> repository) {
-    if (repository == null) {
-        throw new IllegalArgumentException("Repository cannot be null.");
+    public AppointmentService() {
+        this(new FileRepository<>("appointments.dat"));
     }
-<<<<<<< HEAD
-=======
-    this.repository = repository;
-}
-private boolean areRegisteredAndActive(
-        Patient patient,
-        Doctor doctor) {
->>>>>>> 82029ee8980accddfb4f6821d5879d3ff9b83e69
+
+    public AppointmentService(Repository<Appointment> repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("Repository cannot be null.");
+        }
+
+        this.repository = repository;
+    }
 
     private boolean areRegisteredAndActive(
             Patient patient,

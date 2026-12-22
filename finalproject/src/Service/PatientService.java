@@ -8,7 +8,6 @@ package Service;
  *
  * @author lenovo
  */
-
 import Model.Patient;
 import Repository.FileRepository;
 import java.util.List;
@@ -16,6 +15,8 @@ import java.util.List;
 public class PatientService {
 
     private FileRepository<Patient> repository;
+    private ActivityLogService activityLogService
+            = new ActivityLogService();
 
     public PatientService() {
         repository = new FileRepository<>("patients.dat");
@@ -36,6 +37,11 @@ public class PatientService {
         }
 
         repository.add(patient);
+
+        activityLogService.logActivity(
+                "Patient Registered",
+                patient.getName() + " (ID: " + patient.getId() + ")"
+        );
 
         return true;
     }

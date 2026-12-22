@@ -17,6 +17,8 @@ import java.util.function.Consumer;
 public class AppointmentService {
 
     private FileRepository<Appointment> repository;
+    private ActivityLogService activityLogService
+            = new ActivityLogService();
 
     private DoctorScheduleService scheduleService
             = new DoctorScheduleService();
@@ -24,30 +26,31 @@ public class AppointmentService {
     public AppointmentService() {
         repository = new FileRepository<>("appointments.dat");
     }
-private boolean areRegisteredAndActive(
-        Patient patient,
-        Doctor doctor) {
 
-    if (patient == null || doctor == null) {
-        return false;
+    private boolean areRegisteredAndActive(
+            Patient patient,
+            Doctor doctor) {
+
+        if (patient == null || doctor == null) {
+            return false;
+        }
+
+        if (patient.getId() == null || patient.getId().trim().isEmpty()
+                || doctor.getId() == null || doctor.getId().trim().isEmpty()) {
+            return false;
+        }
+
+        Patient registeredPatient
+                = new PatientService().findPatientById(patient.getId());
+
+        Doctor registeredDoctor
+                = new DoctorService().findDoctorById(doctor.getId());
+
+        return registeredPatient != null
+                && registeredDoctor != null
+                && registeredPatient.isActive()
+                && registeredDoctor.isActive();
     }
-
-    if (patient.getId() == null || patient.getId().trim().isEmpty()
-            || doctor.getId() == null || doctor.getId().trim().isEmpty()) {
-        return false;
-    }
-
-    Patient registeredPatient =
-            new PatientService().findPatientById(patient.getId());
-
-    Doctor registeredDoctor =
-            new DoctorService().findDoctorById(doctor.getId());
-
-    return registeredPatient != null
-            && registeredDoctor != null
-            && registeredPatient.isActive()
-            && registeredDoctor.isActive();
-}
 
     // Book Appointment
     public boolean bookAppointment(Appointment appointment) {
@@ -66,7 +69,7 @@ private boolean areRegisteredAndActive(
         }
 
         if (!areRegisteredAndActive(patient, doctor)) {
-        return false;
+            return false;
         }
 
         if (appointment.getDateTime() == null
@@ -156,6 +159,13 @@ private boolean areRegisteredAndActive(
 
         repository.add(appointment);
 
+        activityLogService.logActivity(
+                "Appointment Booked",
+                appointment.getPatient().getName()
+                + " booked with Dr. "
+                + appointment.getDoctor().getName()
+        );
+
         return true;
     }
 
@@ -203,7 +213,18 @@ private boolean areRegisteredAndActive(
             return false;
         }
 
-        return saveAppointmentStatus(appointment);
+        boolean saved = saveAppointmentStatus(appointment);
+
+        if (saved) {
+            activityLogService.logActivity(
+                    "Appointment Cancelled",
+                    appointment.getPatient().getName()
+                    + " - Dr. "
+                    + appointment.getDoctor().getName()
+            );
+        }
+
+        return saved;
     }
 
     // Check In Appointment
@@ -261,9 +282,9 @@ private boolean areRegisteredAndActive(
         Patient patient = updatedAppointment.getPatient();
         Doctor doctor = updatedAppointment.getDoctor();
 
-       if (!areRegisteredAndActive(patient, doctor)) {
-    return false;
-}
+        if (!areRegisteredAndActive(patient, doctor)) {
+            return false;
+        }
         if (!updatedAppointment.getDateTime().isAfter(LocalDateTime.now())) {
             return false;
         }

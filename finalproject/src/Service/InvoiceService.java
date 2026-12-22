@@ -2,14 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+
 package Service;
 
-/**
- *
- * @author lenovo
- */
 import Model.Invoice;
 import Model.InvoiceStatus;
+import Model.Prescription;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -17,10 +16,19 @@ import java.util.List;
 
 public class InvoiceService {
 
-    private FileRepository<Invoice> repository;
+    private final Repository<Invoice> repository;
 
     public InvoiceService() {
-        repository = new FileRepository<>("invoices.dat");
+        this(new FileRepository<>("invoices.dat"));
+    }
+
+    public InvoiceService(Repository<Invoice> repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException(
+                    "Repository cannot be null."
+            );
+        }
+        this.repository = repository;
     }
 
     public boolean addInvoice(Invoice invoice) {
@@ -50,6 +58,52 @@ public class InvoiceService {
         repository.add(invoice);
 
         return true;
+    }
+
+    // Create an invoice for a dispensed prescription.
+    public boolean createInvoiceForDispensedPrescription(
+            Prescription prescription, double subtotal) {
+
+        if (prescription == null
+                || prescription.getPatient() == null
+                || !Double.isFinite(subtotal)
+                || subtotal < 0) {
+            return false;
+        }
+
+        Invoice invoice = new Invoice(
+                generateInvoiceId(),
+                prescription.getPatient(),
+                subtotal,
+                0
+        );
+
+        return addInvoice(invoice);
+    }
+
+    private String generateInvoiceId() {
+
+        int highestNumber = 0;
+
+        for (Invoice invoice : getAllInvoices()) {
+
+            if (invoice == null || invoice.getInvoiceId() == null) {
+                continue;
+            }
+
+            String id = invoice.getInvoiceId();
+
+            if (id.matches("INV\\d{1,9}")) {
+
+                int number = Integer.parseInt(id.substring(3));
+
+                if (number > highestNumber) {
+                    highestNumber = number;
+                }
+            }
+        }
+
+        return String.format("INV%03d", highestNumber + 1);
     }
 
     public Invoice findInvoiceById(String id) {

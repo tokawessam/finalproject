@@ -11,147 +11,146 @@ package Gui;
 public class QueuePanel extends javax.swing.JPanel
         implements Patterns.QueueObserver {
 
-  private Service.QueueService queueService;
-  private Patterns.QueueObserver queueObserver;
-  private String doctorFilter;
+    private Service.QueueService queueService;
+    private Patterns.QueueObserver queueObserver;
+    private String doctorFilter;
 
-
-@Override
-public void onPatientCompleted(Model.QueueEntry entry) {
-    javax.swing.SwingUtilities.invokeLater(
-            this::loadQueueData
-    );
-}
-
+    @Override
+    public void onPatientCompleted(Model.QueueEntry entry) {
+        javax.swing.SwingUtilities.invokeLater(
+                this::loadQueueData
+        );
+    }
 
     /**
      * Creates new form QueuePanel
      */
     public QueuePanel() {
-    this(new Patterns.HospitalFacade());
-}
-
-public QueuePanel(Patterns.HospitalFacade facade) {
-
-    if (facade == null) {
-        throw new IllegalArgumentException(
-                "Hospital Facade cannot be null."
-        );
+        this(new Patterns.HospitalFacade());
     }
 
-    queueService = facade.getQueueService();
+    public QueuePanel(Patterns.HospitalFacade facade) {
+        this(facade, null);
+    }
 
-    initComponents();
+    public QueuePanel(Patterns.HospitalFacade facade, String doctorFilter) {
 
-     // Register GUI as an Observer
-   queueObserver = new Patterns.QueueObserver() {
-
-        @Override
-        public void onPatientAdded(Model.QueueEntry entry) {
-
-            javax.swing.SwingUtilities.invokeLater(() -> {
-
-                loadQueueData();
-
-                System.out.println(
-                        "GUI Observer: Patient added - "
-                        + entry.getPatient().getName()
-                );
-            });
+        if (facade == null) {
+            throw new IllegalArgumentException(
+                    "Hospital Facade cannot be null."
+            );
         }
 
-@Override
-public void onPatientCompleted(Model.QueueEntry entry) {
-    javax.swing.SwingUtilities.invokeLater(
-            QueuePanel.this::loadQueueData
-    );
-}
+        this.doctorFilter = doctorFilter;
+        queueService = facade.getQueueService();
 
-        @Override
-        public void onPatientCalled(Model.QueueEntry entry) {
+        initComponents();
 
-            javax.swing.SwingUtilities.invokeLater(() -> {
+        // Register GUI as an Observer
+        queueObserver = new Patterns.QueueObserver() {
 
-                loadQueueData();
+            @Override
+            public void onPatientAdded(Model.QueueEntry entry) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    loadQueueData();
+                    System.out.println(
+                            "GUI Observer: Patient added - "
+                            + entry.getPatient().getName()
+                    );
+                });
+            }
 
-                System.out.println(
-                        "GUI Observer: Patient called - "
-                        + entry.getPatient().getName()
+            @Override
+            public void onPatientCompleted(Model.QueueEntry entry) {
+                javax.swing.SwingUtilities.invokeLater(
+                        QueuePanel.this::loadQueueData
                 );
-            });
-        }
-    };
+            }
 
-    queueService.addObserver(queueObserver);
+            @Override
+            public void onPatientCalled(Model.QueueEntry entry) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    loadQueueData();
+                    System.out.println(
+                            "GUI Observer: Patient called - "
+                            + entry.getPatient().getName()
+                    );
+                });
+            }
+        };
 
-    loadQueueData();
-}
+        queueService.addObserver(queueObserver);
+        loadQueueData();
+    }
+
     private void loadQueueData() {
 
-    java.util.List<Model.QueueEntry> entries =
-            new java.util.ArrayList<>(queueService.getAllEntries());
+        java.util.List<Model.QueueEntry> entries
+                = new java.util.ArrayList<>(queueService.getAllEntries());
 
-    if (doctorFilter != null) {
-        entries.removeIf(entry ->
-                entry.getDoctor() == null
-                || !doctorFilter.equals(entry.getDoctor().getId())
+        if (doctorFilter != null) {
+            entries.removeIf(entry
+                    -> entry.getDoctor() == null
+                    || !doctorFilter.equals(entry.getDoctor().getId())
+            );
+        }
+
+        javax.swing.table.DefaultTableModel model
+                = (javax.swing.table.DefaultTableModel) queueTable.getModel();
+
+        model.setRowCount(0);
+
+        for (Model.QueueEntry entry : entries) {
+
+            model.addRow(new Object[]{
+                entry.getToken(),
+                entry.getPatient().getName(),
+                entry.getDoctor().getName(),
+                entry.getPriority(),
+                entry.getCheckInTime().toString(),
+                entry.getStatus()
+            });
+        }
+
+        waitingCountLabel.setText(
+                String.valueOf(
+                        queueService.getWaitingPatients(doctorFilter).size()
+                )
+        );
+
+        calledCountLabel.setText(
+                String.valueOf(
+                        queueService.getCalledPatients(doctorFilter).size()
+                )
+        );
+
+        inServiceCountLabel.setText(
+                String.valueOf(
+                        queueService.getInServicePatients(doctorFilter).size()
+                )
+        );
+
+        totalCountLabel.setText(
+                String.valueOf(entries.size())
         );
     }
 
-    javax.swing.table.DefaultTableModel model =
-            (javax.swing.table.DefaultTableModel) queueTable.getModel();
+    @Override
+    public void onPatientAdded(Model.QueueEntry entry) {
 
-    model.setRowCount(0);
-
-    for (Model.QueueEntry entry : entries) {
-
-        model.addRow(new Object[]{
-            entry.getToken(),
-            entry.getPatient().getName(),
-            entry.getDoctor().getName(),
-            entry.getPriority(),
-            entry.getCheckInTime().toString(),
-            entry.getStatus()
-        });
+        javax.swing.SwingUtilities.invokeLater(
+                () -> loadQueueData()
+        );
     }
 
-    waitingCountLabel.setText(
-            String.valueOf(
-                    queueService.getWaitingPatients(doctorFilter).size()
-            )
-    );
+    @Override
+    public void onPatientCalled(Model.QueueEntry entry) {
 
-    calledCountLabel.setText(
-            String.valueOf(
-                    queueService.getCalledPatients(doctorFilter).size()
-            )
-    );
+        javax.swing.SwingUtilities.invokeLater(
+                () -> loadQueueData()
+        );
+    }
 
-    inServiceCountLabel.setText(
-            String.valueOf(
-                    queueService.getInServicePatients(doctorFilter).size()
-            )
-    );
-
-    totalCountLabel.setText(
-            String.valueOf(entries.size())
-    );
-}
-@Override
-public void onPatientAdded(Model.QueueEntry entry) {
-
-    javax.swing.SwingUtilities.invokeLater(
-            () -> loadQueueData()
-    );
-}
-
-@Override
-public void onPatientCalled(Model.QueueEntry entry) {
-
-    javax.swing.SwingUtilities.invokeLater(
-            () -> loadQueueData()
-    );
-}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -326,8 +325,8 @@ public void onPatientCalled(Model.QueueEntry entry) {
 
     private void callNextButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_callNextButtonActionPerformed
         // TODO add your handling code here:
-        Model.QueueEntry nextPatient = queueService.callNextPatient();
-
+        Model.QueueEntry nextPatient
+                = queueService.callNextPatient(doctorFilter);
         if (nextPatient == null) {
 
             javax.swing.JOptionPane.showMessageDialog(

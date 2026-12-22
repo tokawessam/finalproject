@@ -5,42 +5,43 @@
 package Gui;
 
 import java.util.List;
+
 /**
  *
  * @author moham
  */
 public class BillingPanel extends javax.swing.JPanel {
 
-   private Service.InvoiceService invoiceService;
-   private Service.PaymentService paymentService;
-   private Service.PatientService patientService;
-   private Patterns.HospitalFacade hospitalFacade;
-   private String selectedPatientId = null;
+    private Service.InvoiceService invoiceService;
+    private Service.PaymentService paymentService;
+    private Service.PatientService patientService;
+    private Patterns.HospitalFacade hospitalFacade;
+    private String selectedPatientId = null;
 
     /**
      * Creates new form BillingPanel
      */
     public BillingPanel() {
-    this(new Patterns.HospitalFacade());
-}
-
-public BillingPanel(Patterns.HospitalFacade facade) {
-
-    if (facade == null) {
-        throw new IllegalArgumentException("Facade cannot be null.");
+        this(new Patterns.HospitalFacade());
     }
 
-    hospitalFacade = facade;
+    public BillingPanel(Patterns.HospitalFacade facade) {
 
-    invoiceService = facade.getInvoiceService();
-    paymentService = facade.getPaymentService();
-    patientService = facade.getPatientService();
+        if (facade == null) {
+            throw new IllegalArgumentException("Facade cannot be null.");
+        }
 
-    initComponents();
+        hospitalFacade = facade;
 
-    setupTables();
-    loadInvoices();
-}
+        invoiceService = facade.getInvoiceService();
+        paymentService = facade.getPaymentService();
+        patientService = facade.getPatientService();
+
+        initComponents();
+
+        setupTables();
+        loadInvoices();
+    }
 
     private void setupTables() {
 
@@ -499,7 +500,6 @@ public BillingPanel(Patterns.HospitalFacade facade) {
     }//GEN-LAST:event_recordPaymentButtonActionPerformed
 
     private void createInvoiceButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createInvoiceButtonActionPerformed
-        // TODO add your handling code here:
         String patientId = patientIdField.getText().trim();
 
         if (patientId.isEmpty()) {
@@ -525,12 +525,16 @@ public BillingPanel(Patterns.HospitalFacade facade) {
             return;
         }
 
+        // ===============================
+        // VALIDATE AMOUNTS
+        // ===============================
         double subtotal;
         double discount;
 
         try {
             subtotal = Double.parseDouble(subtotalField.getText().trim());
             discount = Double.parseDouble(discountField.getText().trim());
+
         } catch (NumberFormatException e) {
             javax.swing.JOptionPane.showMessageDialog(
                     this, "Please enter valid subtotal and discount amounts."
@@ -539,7 +543,7 @@ public BillingPanel(Patterns.HospitalFacade facade) {
         }
 
         if (!Double.isFinite(subtotal) || !Double.isFinite(discount)
-                || subtotal <= 0 || discount < 0 || discount > 100) {
+                || subtotal <= 0 || discount < 0) {
 
             javax.swing.JOptionPane.showMessageDialog(
                     this, "Invalid amounts. Check the subtotal and discount."
@@ -547,93 +551,122 @@ public BillingPanel(Patterns.HospitalFacade facade) {
             return;
         }
 
-// ===============================
-// DECORATOR PATTERN
-// ===============================
+        // ===============================
+        // DECORATOR PATTERN
+        // ===============================
+        Patterns.Bill bill = new Patterns.BasicBill(subtotal);
 
-Patterns.Bill bill = new Patterns.BasicBill(subtotal);
+        int consultationChoice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Add Consultation Fee?",
+                "Extra Services",
+                javax.swing.JOptionPane.YES_NO_OPTION
+        );
 
-int consultationChoice = javax.swing.JOptionPane.showConfirmDialog(
-        this,
-        "Add Consultation Fee?",
-        "Extra Services",
-        javax.swing.JOptionPane.YES_NO_OPTION
-);
+        if (consultationChoice == javax.swing.JOptionPane.YES_OPTION) {
+            bill = new Patterns.ConsultationDecorator(bill, 200);
+        }
 
-if (consultationChoice == javax.swing.JOptionPane.YES_OPTION) {
-    bill = new Patterns.ConsultationDecorator(bill, 200);
-}
+        int laboratoryChoice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Add Laboratory Fee?",
+                "Extra Services",
+                javax.swing.JOptionPane.YES_NO_OPTION
+        );
 
-int laboratoryChoice = javax.swing.JOptionPane.showConfirmDialog(
-        this,
-        "Add Laboratory Fee?",
-        "Extra Services",
-        javax.swing.JOptionPane.YES_NO_OPTION
-);
+        if (laboratoryChoice == javax.swing.JOptionPane.YES_OPTION) {
+            bill = new Patterns.LaboratoryDecorator(bill, 150);
+        }
 
-if (laboratoryChoice == javax.swing.JOptionPane.YES_OPTION) {
-    bill = new Patterns.LaboratoryDecorator(bill, 150);
-}
+        int emergencyChoice = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Add Emergency Fee?",
+                "Extra Services",
+                javax.swing.JOptionPane.YES_NO_OPTION
+        );
 
-int emergencyChoice = javax.swing.JOptionPane.showConfirmDialog(
-        this,
-        "Add Emergency Fee?",
-        "Extra Services",
-        javax.swing.JOptionPane.YES_NO_OPTION
-);
+        if (emergencyChoice == javax.swing.JOptionPane.YES_OPTION) {
+            bill = new Patterns.EmergencyDecorator(bill, 100);
+        }
 
-if (emergencyChoice == javax.swing.JOptionPane.YES_OPTION) {
-    bill = new Patterns.EmergencyDecorator(bill, 100);
-}
+        // ===============================
+        // STRATEGY PATTERN
+        // ===============================
+        String[] discountTypes = {
+            "Fixed Discount",
+            "Percentage Discount"
+        };
 
+        String selectedType = (String) javax.swing.JOptionPane.showInputDialog(
+                this,
+                "Choose the discount type:",
+                "Discount Type",
+                javax.swing.JOptionPane.QUESTION_MESSAGE,
+                null,
+                discountTypes,
+                "Percentage Discount"
+        );
 
-// ===============================
-// STRATEGY PATTERN
-// ===============================
+        if (selectedType == null) {
+            return;
+        }
 
-Patterns.DiscountStrategy discountStrategy
-        = new Patterns.PercentageDiscount(discount);
+        try {
 
-Patterns.DiscountCalculator calculator
-        = new Patterns.DiscountCalculator(discountStrategy);
+            Patterns.DiscountStrategy discountStrategy;
 
-double finalSubtotal = bill.getCost();
+            if ("Fixed Discount".equals(selectedType)) {
+                discountStrategy
+                        = new Patterns.FixedDiscountStrategy(discount);
+            } else {
+                discountStrategy
+                        = new Patterns.PercentageDiscountStrategy(discount);
+            }
 
-double discountAmount = calculator.calculate(finalSubtotal);
+            Patterns.DiscountCalculator calculator
+                    = new Patterns.DiscountCalculator(discountStrategy);
 
-double finalTotal = finalSubtotal - discountAmount;
+            double finalSubtotal = bill.getCost();
+            double discountAmount = calculator.calculate(finalSubtotal);
 
+            // ===============================
+            // CREATE INVOICE
+            // ===============================
+            String invoiceId = "INV" + System.currentTimeMillis();
 
-// ===============================
-// CREATE INVOICE
-// ===============================
-
-String invoiceId = "INV" + System.currentTimeMillis();
-
-Model.Invoice invoice = new Model.Invoice(
-        invoiceId,
-        patient,
-        finalSubtotal,
-        discountAmount
-);
-        if (invoiceService.addInvoice(invoice)) {
-
-            javax.swing.JOptionPane.showMessageDialog(
-                    this, "Invoice created successfully!"
+            Model.Invoice invoice = new Model.Invoice(
+                    invoiceId,
+                    patient,
+                    finalSubtotal,
+                    discountAmount
             );
 
-            loadInvoices();
+            if (invoiceService.addInvoice(invoice)) {
 
-            patientIdField.setText("");
-            subtotalField.setText("");
-            discountField.setText("");
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Invoice created successfully!"
+                );
 
-        } else {
+                loadInvoices();
+
+                patientIdField.setText("");
+                subtotalField.setText("");
+                discountField.setText("");
+
+            } else {
+
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Could not create the invoice."
+                );
+            }
+
+        } catch (IllegalArgumentException ex) {
 
             javax.swing.JOptionPane.showMessageDialog(
-                    this, "Could not create the invoice."
+                    this, ex.getMessage()
             );
         }
+
     }//GEN-LAST:event_createInvoiceButtonActionPerformed
 
 

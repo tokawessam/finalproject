@@ -11,6 +11,7 @@ package Gui;
 public class MainFrame extends javax.swing.JFrame {
 
     private Model.User loggedInUser;
+    private String loggedInDoctorId;
     private PatientPanel patientPanel;
     private DepartmentPanel departmentPanel;
     private DoctorPanel doctorPanel;
@@ -47,6 +48,10 @@ public class MainFrame extends javax.swing.JFrame {
         }
 
         this.loggedInUser = user;
+        if (user instanceof Model.DoctorUser) {
+            loggedInDoctorId
+                    = ((Model.DoctorUser) user).getDoctorId();
+        }
 
         // FACADE PATTERN
         hospitalFacade = new Patterns.HospitalFacade();
@@ -57,7 +62,12 @@ public class MainFrame extends javax.swing.JFrame {
         departmentPanel = new DepartmentPanel();
         doctorPanel = new DoctorPanel();
         appointmentPanel = new AppointmentPanel(hospitalFacade);
-        queuePanel = new QueuePanel(hospitalFacade);
+        queuePanel = new QueuePanel(
+                hospitalFacade,
+                "DOCTOR".equals(user.getRole())
+                ? (loggedInDoctorId == null ? "" : loggedInDoctorId)
+                : null
+        );
         medicalRecordPanel = new MedicalRecordPanel();
         consultationPanel = new ConsultationPanel();
         medicalTestsPanel = new MedicalTestsPanel();
@@ -498,6 +508,7 @@ public class MainFrame extends javax.swing.JFrame {
 
             case "DOCTOR":
                 appointmentsButton.setVisible(true);
+                queueButton.setVisible(true);
                 medicalRecordsButton.setVisible(true);
                 consultationButton.setVisible(true);
                 break;
@@ -512,7 +523,6 @@ public class MainFrame extends javax.swing.JFrame {
                 break;
         }
 
-        // These are always available
         dashboardButton.setVisible(true);
         logoutButton.setVisible(true);
     }
@@ -668,7 +678,7 @@ public class MainFrame extends javax.swing.JFrame {
         consultationButton.setFocusable(false);
         consultationButton.setPreferredSize(new java.awt.Dimension(160, 30));
         consultationButton.addActionListener(this::consultationButtonActionPerformed);
-        sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 242, -1, -1));
+        sidebarPanel.add(consultationButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(15, 286, -1, -1));
 
         pharmacyButton.setBackground(new java.awt.Color(25, 55, 85));
         pharmacyButton.setFont(new java.awt.Font("Arial", 0, 15)); // NOI18N

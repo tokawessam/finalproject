@@ -15,13 +15,10 @@ import java.util.List;
 
 public class PatientService {
 
-<<<<<<< HEAD
-    private FileRepository<Patient> repository;
+    private final Repository<Patient> repository;
+
     private ActivityLogService activityLogService
             = new ActivityLogService();
-=======
-    private final Repository<Patient> repository;
->>>>>>> 82029ee8980accddfb4f6821d5879d3ff9b83e69
 
     public PatientService() {
         this(new FileRepository<>("patients.dat"));
@@ -94,6 +91,12 @@ public class PatientService {
                 patients.set(i, updatedPatient);
 
                 repository.saveAll(patients);
+
+                activityLogService.logActivity(
+                        "Patient Updated",
+                        updatedPatient.getName() + " (ID: "
+                        + updatedPatient.getId() + ")"
+                );
 
                 return true;
             }

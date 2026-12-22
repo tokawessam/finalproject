@@ -95,6 +95,26 @@ public class UserPanel extends javax.swing.JPanel {
         roleBox.setSelectedIndex(0);
     }
 
+    private void loadAvailableDoctors() {
+
+        doctorBox.removeAllItems();
+
+        doctorBox.addItem("Select a Doctor");
+
+        Service.DoctorService doctorService
+                = new Service.DoctorService();
+
+        for (Model.Doctor doctor : doctorService.getAllDoctors()) {
+
+            if (doctor.isActive()) {
+
+                doctorBox.addItem(
+                        doctor.getId() + " - " + doctor.getName()
+                );
+            }
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -121,6 +141,8 @@ public class UserPanel extends javax.swing.JPanel {
         deleteButton = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         usersTable = new javax.swing.JTable();
+        doctorLabel = new javax.swing.JLabel();
+        doctorBox = new javax.swing.JComboBox<>();
 
         setBackground(new java.awt.Color(245, 248, 252));
         setPreferredSize(new java.awt.Dimension(970, 675));
@@ -198,7 +220,7 @@ public class UserPanel extends javax.swing.JPanel {
         addButton.setOpaque(true);
         addButton.setPreferredSize(new java.awt.Dimension(120, 35));
         addButton.addActionListener(this::addButtonActionPerformed);
-        add(addButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 325, -1, -1));
+        add(addButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 345, -1, -1));
 
         clearButton.setBackground(new java.awt.Color(100, 116, 139));
         clearButton.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
@@ -209,7 +231,7 @@ public class UserPanel extends javax.swing.JPanel {
         clearButton.setOpaque(true);
         clearButton.setPreferredSize(new java.awt.Dimension(120, 35));
         clearButton.addActionListener(this::clearButtonActionPerformed);
-        add(clearButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 325, -1, -1));
+        add(clearButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 345, -1, -1));
 
         refreshButton.setBackground(new java.awt.Color(37, 99, 160));
         refreshButton.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
@@ -220,7 +242,7 @@ public class UserPanel extends javax.swing.JPanel {
         refreshButton.setOpaque(true);
         refreshButton.setPreferredSize(new java.awt.Dimension(100, 35));
         refreshButton.addActionListener(this::refreshButtonActionPerformed);
-        add(refreshButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 325, -1, -1));
+        add(refreshButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(700, 345, -1, -1));
 
         deleteButton.setBackground(new java.awt.Color(190, 55, 55));
         deleteButton.setFont(new java.awt.Font("Arial", 1, 13)); // NOI18N
@@ -231,7 +253,7 @@ public class UserPanel extends javax.swing.JPanel {
         deleteButton.setOpaque(true);
         deleteButton.setPreferredSize(new java.awt.Dimension(200, 35));
         deleteButton.addActionListener(this::deleteButtonActionPerformed);
-        add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 590, -1, -1));
+        add(deleteButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 597, -1, -1));
 
         jScrollPane1.setPreferredSize(new java.awt.Dimension(850, 200));
 
@@ -254,7 +276,18 @@ public class UserPanel extends javax.swing.JPanel {
         usersTable.setSelectionForeground(new java.awt.Color(25, 55, 85));
         jScrollPane1.setViewportView(usersTable);
 
-        add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 380, -1, -1));
+        add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 390, -1, -1));
+
+        doctorLabel.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        doctorLabel.setText("Select Doctor:");
+        doctorLabel.setPreferredSize(new java.awt.Dimension(120, 25));
+        add(doctorLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 310, -1, -1));
+
+        doctorBox.setFont(new java.awt.Font("Arial", 0, 14)); // NOI18N
+        doctorBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        doctorBox.setPreferredSize(new java.awt.Dimension(250, 30));
+        doctorBox.addActionListener(this::doctorBoxActionPerformed);
+        add(doctorBox, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 310, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void passwordFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordFieldActionPerformed
@@ -277,17 +310,46 @@ public class UserPanel extends javax.swing.JPanel {
             return;
         }
 
+        String doctorId = null;
+
+        if ("Doctor".equals(role)) {
+
+            Object selected = doctorBox.getSelectedItem();
+
+            if (selected == null
+                    || selected.toString().equals("Select a Doctor")) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please select the Doctor record for this account."
+                );
+                return;
+            }
+
+            doctorId = selected.toString().split(" - ", 2)[0];
+        }
+
         boolean success = userService.addUser(
-                id, username, password, name, role
+                id, username, password, name, role, doctorId
         );
 
         if (success) {
-            JOptionPane.showMessageDialog(this, "User added successfully.");
-            clearForm();
-            loadUsers();
-        } else {
+
             JOptionPane.showMessageDialog(
-                    this, "Could not add user. Check the ID and username."
+                    this, "User added successfully."
+            );
+
+            clearForm();
+            doctorBox.setSelectedIndex(0);
+            doctorLabel.setVisible(false);
+            doctorBox.setVisible(false);
+            loadUsers();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not add user. Check the ID, username, and Doctor selection."
             );
         }
     }//GEN-LAST:event_addButtonActionPerformed
@@ -311,11 +373,27 @@ public class UserPanel extends javax.swing.JPanel {
         deleteUser();
     }//GEN-LAST:event_deleteButtonActionPerformed
 
+    private void doctorBoxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_doctorBoxActionPerformed
+        // TODO add your handling code here:
+        boolean isDoctor = "Doctor".equals(
+                roleBox.getSelectedItem().toString()
+        );
+
+        doctorLabel.setVisible(isDoctor);
+        doctorBox.setVisible(isDoctor);
+
+        if (isDoctor) {
+            loadAvailableDoctors();
+        }
+    }//GEN-LAST:event_doctorBoxActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addButton;
     private javax.swing.JButton clearButton;
     private javax.swing.JButton deleteButton;
+    private javax.swing.JComboBox<String> doctorBox;
+    private javax.swing.JLabel doctorLabel;
     private javax.swing.JTextField idField;
     private javax.swing.JLabel idLabel;
     private javax.swing.JScrollPane jScrollPane1;

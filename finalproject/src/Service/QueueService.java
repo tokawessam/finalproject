@@ -7,6 +7,7 @@ package Service;
 import Model.QueueEntry;
 import Model.Priority;
 import Model.QueueStatus;
+import Repository.Repository;
 import Repository.FileRepository;
 import Patterns.QueueObserver;
 
@@ -16,13 +17,19 @@ import java.util.List;
 
 public class QueueService {
 
-    private FileRepository<QueueEntry> repository;
-    private List<QueueObserver> observers = new ArrayList<>();
+    private final Repository<QueueEntry> repository;
+private List<QueueObserver> observers = new ArrayList<>();
 
-    public QueueService() {
-        repository = new FileRepository<>("queue.dat");
+public QueueService() {
+    this(new FileRepository<>("queue.dat"));
+}
+
+public QueueService(Repository<QueueEntry> repository) {
+    if (repository == null) {
+        throw new IllegalArgumentException("Repository cannot be null.");
     }
-
+    this.repository = repository;
+}
     public void addObserver(QueueObserver observer) {
         if (observer != null && !observers.contains(observer)) {
             observers.add(observer);

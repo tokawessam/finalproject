@@ -2,32 +2,53 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
+
 package Service;
 
 import Model.DoctorSchedule;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author moham
- */
 public class DoctorScheduleService {
 
-    private FileRepository<DoctorSchedule> repository
-            = new FileRepository<>("doctorSchedules.dat");
+    private final Repository<DoctorSchedule> repository;
+
+    // Default Constructor
+    public DoctorScheduleService() {
+        this(new FileRepository<>("doctorSchedules.dat"));
+    }
+
+    // Constructor Injection
+    public DoctorScheduleService(
+            Repository<DoctorSchedule> repository) {
+
+        if (repository == null) {
+            throw new IllegalArgumentException(
+                    "Repository cannot be null."
+            );
+        }
+
+        this.repository = repository;
+    }
 
     // Get all schedules for a specific doctor
-    public List<DoctorSchedule> getSchedulesForDoctor(String doctorId) {
+    public List<DoctorSchedule> getSchedulesForDoctor(
+            String doctorId) {
 
         List<DoctorSchedule> result = new ArrayList<>();
 
+        if (doctorId == null || doctorId.trim().isEmpty()) {
+            return result;
+        }
+
         for (DoctorSchedule schedule : repository.findAll()) {
 
-            if (schedule.getDoctorId().equals(doctorId)) {
+            if (schedule != null
+                    && doctorId.equals(schedule.getDoctorId())) {
                 result.add(schedule);
             }
         }
@@ -36,12 +57,18 @@ public class DoctorScheduleService {
     }
 
     // Find a doctor's schedule for a specific day
-    public DoctorSchedule findSchedule(String doctorId, String day) {
+    public DoctorSchedule findSchedule(
+            String doctorId, String day) {
+
+        if (doctorId == null || day == null) {
+            return null;
+        }
 
         for (DoctorSchedule schedule : repository.findAll()) {
 
-            if (schedule.getDoctorId().equals(doctorId)
-                    && schedule.getDay().equals(day)) {
+            if (schedule != null
+                    && doctorId.equals(schedule.getDoctorId())
+                    && day.equals(schedule.getDay())) {
 
                 return schedule;
             }
@@ -52,6 +79,14 @@ public class DoctorScheduleService {
 
     // Add or update a schedule
     public boolean saveSchedule(DoctorSchedule newSchedule) {
+
+        if (newSchedule == null
+                || newSchedule.getDoctorId() == null
+                || newSchedule.getDay() == null
+                || newSchedule.getStartTime() == null
+                || newSchedule.getEndTime() == null) {
+            return false;
+        }
 
         try {
 
@@ -74,13 +109,15 @@ public class DoctorScheduleService {
 
                 DoctorSchedule existing = schedules.get(i);
 
-                if (existing.getDoctorId().equals(
-                        newSchedule.getDoctorId())
-                        && existing.getDay().equals(
-                                newSchedule.getDay())) {
+                if (existing != null
+                        && newSchedule.getDoctorId().equals(
+                                existing.getDoctorId())
+                        && newSchedule.getDay().equals(
+                                existing.getDay())) {
 
                     schedules.set(i, newSchedule);
                     repository.saveAll(schedules);
+
                     return true;
                 }
             }
@@ -96,13 +133,19 @@ public class DoctorScheduleService {
     }
 
     // Delete a schedule
-    public boolean deleteSchedule(String doctorId, String day) {
+    public boolean deleteSchedule(
+            String doctorId, String day) {
+
+        if (doctorId == null || day == null) {
+            return false;
+        }
 
         List<DoctorSchedule> schedules = repository.findAll();
 
-        boolean removed = schedules.removeIf(schedule
-                -> schedule.getDoctorId().equals(doctorId)
-                && schedule.getDay().equals(day)
+        boolean removed = schedules.removeIf(schedule ->
+                schedule != null
+                && doctorId.equals(schedule.getDoctorId())
+                && day.equals(schedule.getDay())
         );
 
         if (removed) {

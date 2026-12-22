@@ -9,6 +9,7 @@ package Service;
  * @author lenovo
  */
 import Model.MedicalRecord;
+import Repository.Repository;
 import Repository.FileRepository;
 
 import java.util.ArrayList;
@@ -16,11 +17,18 @@ import java.util.List;
 
 public class MedicalRecordService {
 
-    private FileRepository<MedicalRecord> repository;
+  private final Repository<MedicalRecord> repository;
 
-    public MedicalRecordService() {
-        repository = new FileRepository<>("medical_records.dat");
+public MedicalRecordService() {
+    this(new FileRepository<>("medical_records.dat"));
+}
+
+public MedicalRecordService(Repository<MedicalRecord> repository) {
+    if (repository == null) {
+        throw new IllegalArgumentException("Repository cannot be null.");
     }
+    this.repository = repository;
+}
 
     public boolean addRecord(MedicalRecord record) {
 

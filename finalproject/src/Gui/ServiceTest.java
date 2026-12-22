@@ -1256,7 +1256,8 @@ Patient observerPatient = new Patient("OBSERVER_PATIENT_" + testId," Mohamed", "
 
 QueueService observerQueue = new QueueService();
 
-DashboardObserver dashboard = new DashboardObserver();
+DashboardObserver dashboard =
+        new DashboardObserver(() -> {});
 
 observerQueue.addObserver(dashboard);
 
